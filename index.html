@@ -1,6 +1,6 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Racing Team</title>
-<meta name="claude:search" content="Mobiel racing team-spel in een isometrische garage: auto rijdt rondjes, je koopt parts en upgrades en stemt ze af op ondergronden. Per seizoen win je elke baan en daarna een Grand Prix van drie races met punten; topprijzen per baan vullen een prijzenkast. Met een tweede auto stuur je er één 6 uur op endurance voor moeren, te besteden aan body-modellen, lak en gemak in een winkel. Na kart en off-road kies je een tak: rally (etappes tegen de klok) of touring (duels met schade); de andere tak koop je met reputatie, en F1 met kwalificatie komt na beide. Incremental racing sim met actief en passief racen. Reputatie (★) besteed je in een Team-boom: een wegenkaart met een weg voor garage, motor, banden en team, plus een eigen weg per discipline die opengaat als je daar komt; gouden mijlpalen geven nieuwe dingen om te doen (launch control, bandenkeuze, teamorders, dubbele boost, turbo-ronde) en na elke koop zie je je rondetijd en plek verbeteren. Ook besteed je ★ aan coureurs met een specialiteit. In de Werkplaats stel je parts bij met tuning-blokjes: altijd iets beter en iets slechter. Het weer en de garage volgen het echte jaargetijde (kies noord of zuid), en rond Kerst is er een korte Kerst-cup. Met instellingen (geluid, save kopiëren, opnieuw beginnen) en een korte uitleg voor nieuwe spelers.">
+<meta name="claude:search" content="Mobiel racing team-spel in een isometrische garage: auto rijdt rondjes, je koopt parts en upgrades en stemt ze af op ondergronden. Per seizoen win je elke baan en daarna een Grand Prix van drie races met punten; topprijzen per baan vullen een prijzenkast. Met een tweede auto stuur je er één 6 uur op endurance voor moeren, te besteden aan body-modellen, lak en gemak in een winkel. Na kart en off-road kies je een tak: rally (etappes tegen de klok) of touring (duels met schade); de andere tak koop je met reputatie, en F1 met kwalificatie komt na beide. Incremental racing sim met actief en passief racen. Reputatie (★) besteed je in een Team-boom: een wegenkaart met een weg voor garage, motor, banden en team, plus een eigen weg per discipline die opengaat als je daar komt; gouden mijlpalen geven nieuwe dingen om te doen (launch control, bandenkeuze, teamorders, dubbele boost, turbo-ronde) en na elke koop zie je je rondetijd en plek verbeteren. Ook besteed je ★ aan coureurs met een specialiteit. In de Werkplaats stel je parts bij met tuning-blokjes: altijd iets beter en iets slechter. Het weer en de garage volgen het echte jaargetijde (kies noord of zuid), en rond Kerst is er een korte Kerst-cup. Cups (Kerst-cup, Dakar) speel je in een eigen kleine garage met een eigen auto en geld: echte races op het gewone racescherm, elke dag een nieuwe baan en een hoger max-level, en je snelste race per baan telt in een klassement van 100 teams. Met instellingen (geluid, save kopiëren, opnieuw beginnen) en een korte uitleg voor nieuwe spelers.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -497,6 +497,11 @@ body.notest .test { display: none !important; }
 .ev-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px; color: #86704f; margin: 2px 0 8px; gap: 8px; }
 .ev-cash { background: #fff; border-radius: 99px; padding: 3px 10px; color: #3b2a14; font-family: var(--font); font-weight: 600; font-size: 16px; }
 .ev-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ev-days.d5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ev-days small { display: block; font-size: 10px; opacity: .9; font-variant-numeric: tabular-nums; }
+.ev-go { width: 100%; margin-top: 10px; }
+body.incup #nav [data-open="team"] { display: none; }
+.cupchip { background: #fff; }
 .ev-days > * { border: 0; border-radius: 10px; padding: 5px 1px; text-align: center; font-weight: 800; font-size: 10.5px; color: #fff; background: var(--c); min-height: 56px; overflow: hidden; }
 .ev-days b { display: block; font-family: var(--font); font-weight: 600; font-size: 17px; line-height: 1.2; }
 .ev-days button:disabled { opacity: .38; }
@@ -748,19 +753,14 @@ const DATA = {
   // ---------- v30: weekly events (Colt 2026-12-16, option B "Dakar-etappes") ----------
   // A week-long event beside your own team: an own truck from scratch, one new stage a day on another ground,
   // best time per stage counts, score = total time, ranked against 99 ghost teams (no server in the prototype).
-  // Event money stays in the event; upgrades are capped per day (capPerDay), so tapping more than ~6 runs a day does not help.
+  // v46 (Colt 2026-12-21): a cup is a small game of its own: own small garage, own car and money, real races on the normal
+  // race screen (field, braking, boost, pit). Each day one new stage track opens. Score = best race time per stage. See DATA.cups.
   // Rewards for the real game: moeren + money per milestone, a top-10% bonus, a lak for finishing all stages. All PLACEHOLDER.
   events: {
     dakar: {
       name: "Dakar", days: 7, unlockLadder: 3,              // opens once you reach off-road (ladder 3)
-      clock: 120,                                           // stage time units -> shown seconds (1 unit = 2 min of "rally time")
-      capPerDay: 2,                                         // max upgrade level per slot = capPerDay x day
-      levelScale: 0.5,                                      // an event level counts as half a garage level: parts and setup must matter more than grinding
-      upgrade: { engine: { name: "Motor", cost: 10, growth: 1.45 }, tires: { name: "Banden", cost: 10, growth: 1.45 }, aero: { name: "Gewicht", cost: 14, growth: 1.45 } },
-      runPay: { base: 14, perDay: 2.0, min: 0.35, max: 1.4 },  // pay = base x perDay^(day-1) x clamp((botTime/yourTime)^2)
       startParts: { engine: "rengine_std", tires: "rtires_gravel", aero: "aero_stock" },
       partPrice: { rengine_light: 40, rengine_turbo: 160, rtires_sand: 30, rtires_tarmac: 60, tires_mud: 120, aero_skid: 60, aero_wing: 60 },
-      bench: { level: 14 },                                 // the ghost field is rated against a truck with these levels and the best parts
       bots: { count: 99, gapMin: 0.98, gapMax: 1.6, shape: 1.3, dayGrowth: 0.85 },
       stages: [ // mix: [ground, share]; split into pieces so the strip looks like a route
         { name: "Kustduinen",   mix: [["sand", 50], ["gravel", 30], ["tarmac", 20]] },
@@ -787,11 +787,8 @@ const DATA = {
     // ---------- v32: holiday cups (Colt 2026-12-17: A + B, only holidays the whole world knows) ----------
     // Same engine as Dakar, shorter (5 days). The region you pick (north/south) chooses the variant:
     // in the north Christmas is snow and ice, in the south it is summer (beach, outback). Same lak for both. All PLACEHOLDER.
-    kerst: { name: "Kerst-cup", short: "Kerst", icon: "🎄", look: "snow", vehicle: "truck", days: 5, unlockLadder: 3, clock: 90, capPerDay: 3, levelScale: 0.5,
-      upgrade: { engine: { name: "Motor", cost: 10, growth: 1.45 }, tires: { name: "Banden", cost: 10, growth: 1.45 }, aero: { name: "Gewicht", cost: 14, growth: 1.45 } },
-      runPay: { base: 40, perDay: 2.2, min: 0.35, max: 1.4 }, // 5 days instead of 7: more pay per run (bot check: 5 runs/day = P7-10, 3 = P~28)
+    kerst: { name: "Kerst-cup", short: "Kerst", icon: "🎄", look: "snow", vehicle: "truck", days: 5, unlockLadder: 3,
       startParts: { engine: "rengine_std", tires: "rtires_gravel", aero: "aero_stock" },
-      bench: { level: 14 },
       bots: { count: 99, gapMin: 0.98, gapMax: 1.6, shape: 1.3, dayGrowth: 0.85 },
       stageLength: 240,
       milestones: [
@@ -813,11 +810,8 @@ const DATA = {
       ],
       botWords: [["Rendier", "Slee", "Sneeuw", "IJs", "Dennen", "Ster", "Klokken", "Winter", "Noorder", "Zilveren", "Polar", "Bevroren"], ["Racers", "Elfen", "Riders", "Vossen", "Uilen", "Beren", "Wolven", "Pinguïns", "Rendieren", "Sleeën", "Haviken"]],
     },
-    kerst_s: { name: "Kerst-cup", short: "Kerst", icon: "🎄", look: "beach", vehicle: "truck", days: 5, unlockLadder: 3, clock: 90, capPerDay: 3, levelScale: 0.5,
-      upgrade: { engine: { name: "Motor", cost: 10, growth: 1.45 }, tires: { name: "Banden", cost: 10, growth: 1.45 }, aero: { name: "Gewicht", cost: 14, growth: 1.45 } },
-      runPay: { base: 40, perDay: 2.2, min: 0.35, max: 1.4 }, // 5 days instead of 7: more pay per run (bot check: 5 runs/day = P7-10, 3 = P~28)
+    kerst_s: { name: "Kerst-cup", short: "Kerst", icon: "🎄", look: "beach", vehicle: "truck", days: 5, unlockLadder: 3,
       startParts: { engine: "rengine_std", tires: "rtires_gravel", aero: "aero_stock" },
-      bench: { level: 14 },
       bots: { count: 99, gapMin: 0.98, gapMax: 1.6, shape: 1.3, dayGrowth: 0.85 },
       stageLength: 240,
       milestones: [
@@ -841,6 +835,18 @@ const DATA = {
     },
   },
   eventOrder: ["dakar"], // the default event when no holiday cup runs
+  // v46: the cup as its own small game. Each stage becomes a real track (id "cup_<event>_<k>") on the layout of an existing
+  // track (layouts[k]) with the grounds of the stage mix; the cup gets its own discipline "cup_<event>" (prepareCups).
+  // place = the small garage (view). laps per race, prize per stage (also the first-win bonus), startMoney in cup money.
+  // fieldLevel: the race field on each stage is as fast as the best parts at this upgrade level (calibrateCups), so you can win
+  // a stage once you have the right parts and a few upgrades. capPerDay: max upgrade level per slot = capPerDay x day, so
+  // playing all day does not run away with the cup (sim without it: level 20 and P1 everywhere). The ghost board is rated
+  // against the best parts at the cap of that day x pace (pace < 1: an active driver who brakes well). All PLACEHOLDER.
+  cups: {
+    dakar:   { place: "cupsand",  layouts: ["t1", "r1", "t2", "r2", "t3", "r3", "g1"], laps: 3, prize: [30, 45, 65, 90, 120, 160, 220], startMoney: 40, fieldLevel: [1, 2, 3, 5, 6, 7, 8], capPerDay: 2, pace: 0.9 },
+    kerst:   { place: "cupsnow",  layouts: ["r3", "t2", "c2", "r1", "g2"], laps: 3, prize: [40, 65, 100, 150, 220], startMoney: 40, fieldLevel: [1, 3, 5, 7, 8], capPerDay: 3, pace: 0.9 },
+    kerst_s: { place: "cupbeach", layouts: ["c1", "t1", "r2", "t3", "g3"], laps: 3, prize: [40, 65, 100, 150, 220], startMoney: 40, fieldLevel: [1, 3, 5, 7, 8], capPerDay: 3, pace: 0.9 },
+  },
   // v32: holiday windows (real date, [month 1-12, day]). The cup can start inside the window, once per year.
   // south = the variant for players in the southern half of the world. Later: Nieuwjaar, Maan-nieuwjaar, Halloween.
   calendar: [ { event: "kerst", south: "kerst_s", from: [12, 15], to: [1, 6] } ],
@@ -1444,6 +1450,7 @@ const Logic = {
   geo: {}, // trackId -> TrackGeo, filled by prepareTracks()
 
   prepareTracks() {
+    Logic.prepareCups(); // v46: cup stages become real tracks before their geometry is built
     // v28: a tyre or wing without a value for a ground gets the average of the grounds it is "like" (DATA.grounds[g].like)
     for (const pt of Object.values(DATA.parts)) for (const k of ["affinity", "aeroGrip"]) if (pt[k]) for (const g of DATA.groundOrder) if (pt[k][g] === undefined) {
       const like = DATA.grounds[g].like || [];
@@ -1454,6 +1461,7 @@ const Logic = {
       Logic.geo[id] = g;
       t.corners = t.layout.corners.map(c => ({ at: TrackGeo.nearestFrac(g, t.layout.points[c.v]), severity: c.severity })).sort((a, b) => a.at - b.at);
     }
+    Logic.calibrateCups();
   },
   // Which ground lies at lap-distance fraction f.
   groundAt(trackId, f) {
@@ -1471,13 +1479,15 @@ const Logic = {
   slots(state) { return Logic.disc(state).slots; },
   partDisc(partId) { const d = DATA.parts[partId].disc || "offroad"; return Array.isArray(d) ? d[0] : d; },
   // v24: a part may belong to several disciplines (wings are shared by off-road and rally)
-  partIn(partId, discId) { const d = DATA.parts[partId].disc || "offroad"; return Array.isArray(d) ? d.includes(discId) : d === discId; },
+  partIn(partId, discId) { const cd = DATA.disciplines[discId]; if (cd && cd.cup) { const E = DATA.events[cd.cup]; return Object.values(E.startParts).includes(partId) || E.partPrice[partId] !== undefined; } // v46: cup parts
+    const d = DATA.parts[partId].disc || "offroad"; return Array.isArray(d) ? d.includes(discId) : d === discId; },
   // All promotions so far on the ladder: earlier disciplines count in full, plus the division you are in now.
   // v24: with branches the order is not fixed any more, so simply count every promotion in every discipline.
   ladderLevel(state) {
     return DATA.disciplineOrder.reduce((n, id) => n + (state.prestige.divisions[id] || 0), 0);
   },
-  place(state) { const n = Logic.ladderLevel(state); return DATA.places.filter(p => p.fromLadder <= n).pop(); },
+  place(state) { if (state.cup) return { id: DATA.cups[state.cup.id].place, name: DATA.events[state.cup.id].name, fromLadder: 0, staff: 1 }; // v46: the small cup garage
+    const n = Logic.ladderLevel(state); return DATA.places.filter(p => p.fromLadder <= n).pop(); },
   // ---------- v24: branches (Colt 2026-12-15, option C) ----------
   completed(state, id) { const d = DATA.disciplines[id]; return !!d.divisions && (state.prestige.divisions[id] || 0) >= d.divisions; },
   // Licence in reputation: the second branch costs it, the first is free.
@@ -1570,13 +1580,13 @@ const Logic = {
 
   // v18: the season is won in the GP, no longer by one win on the last track.
   canPromote(state) {
-    return !!state.gp && state.gp.won && !state.cars.some(c => c.race && !c.race.passive && c.race.phase !== "prep");
+    return !state.cup && !!state.gp && state.gp.won && !state.cars.some(c => c.race && !c.race.passive && c.race.phase !== "prep");
   },
 
   // ---------- v18: Grand Prix weekend ----------
   // v23: first open track you have not won yet (playtest: players sat on a won track for hours)
   nextOpenTrack(state) { return Logic.trackOrder(state).find(id => state.unlockedTracks.includes(id) && !state.wonRaces.includes(id)) || null; },
-  gpUnlocked(state) { return Logic.trackOrder(state).every(t => state.wonRaces.includes(t)); },
+  gpUnlocked(state) { return !state.cup && Logic.trackOrder(state).every(t => state.wonRaces.includes(t)); },
   gpActive(state) { return !!state.gp && !state.gp.done; },
   gpTrack(state) { return Logic.gpActive(state) ? Logic.trackOrder(state)[state.gp.index] : null; },
   inGp(state, car) { return Logic.gpActive(state) && state.gp.carId === car.id; },
@@ -1801,7 +1811,8 @@ const Logic = {
     state.room[id] = Logic.roomLevel(state, id) + 1;
     return true;
   },
-  partPrice(state, partId) { return (DATA.partPrice[partId] || 0) * Logic.priceMult(state) * (1 - Logic.roomEffect(state, "partPrice")); },
+  partPrice(state, partId) { if (state.cup && DATA.events[state.cup.id].partPrice[partId] !== undefined) return DATA.events[state.cup.id].partPrice[partId]; // v46
+    return (DATA.partPrice[partId] || 0) * Logic.priceMult(state) * (1 - Logic.roomEffect(state, "partPrice")); },
   canBuild(state, id) {
     return Logic.canBuyStop(state, Logic.stopFor(state, "b", id, 1)); // v35: price and order from the roads
   },
@@ -2176,6 +2187,7 @@ const Logic = {
   upgrade(state, car, slotId) {
     const cost = Logic.upgradeCost(state, car, slotId);
     if (!Logic.carHome(car) || state.money < cost) return 0;
+    if (state.cup && car.slotLevels[slotId] >= Logic.cupCap(state)) return 0; // v46: cup level cap per day
     state.money = Math.max(0, state.money - cost); car.slotLevels[slotId] += 1; // v28: never below 0
     return cost;
   },
@@ -2366,6 +2378,7 @@ const Logic = {
     const award = Logic._awardRace(state, car.trackId, place, r.passive, r.conditionId, gp);
     const ev = Object.assign({ type: "race", carId: car.id, trackId: car.trackId, passive: r.passive, place, total: time, pits: r.pits, lapTimes: r.lapTimes, endCondition: r.conditionId }, award);
     car.race = null;
+    if (state.cup && !r.sim) ev.cupPb = Logic.cupRecord(state, car.trackId, time); // v46: best time per cup stage
     if (!r.sim) ev.gp = Logic._gpAfterRace(state, car, place); // v18: may move the car to the next GP track
     if (r.passive && !r.sim) { Logic.openRace(state, car, rng); Logic.startRace(state, car, true); ev.repeated = true; } // passive keeps running
     return ev;
@@ -2406,6 +2419,7 @@ const Logic = {
       left -= rest;
       payLaps(r.predicted.lapTimes.slice(r.lapsDone));
       add(r.predicted.place, Logic._awardRace(state, trackId, r.predicted.place, true, r.predicted.endCondition, gpNow()));
+      Logic.cupRecord(state, trackId, r.predicted.time); // v46
       car.race = null;
       // Whole races: results only change with driver level, rival level and weather, so cache on those.
       const cache = {};
@@ -2418,6 +2432,7 @@ const Logic = {
         left -= sim.time;
         payLaps(sim.lapTimes);
         add(sim.place, Logic._awardRace(state, trackId, sim.place, true, sim.endCondition, gpNow()));
+        Logic.cupRecord(state, trackId, sim.time); // v46
       }
       car.lapProgress = 0; car.lapElapsed = 0;
       Logic.openRace(state, car, rng); Logic.startRace(state, car, true);
@@ -2454,58 +2469,81 @@ const Logic = {
     while (left.some(m => m.len > 0.01)) for (const m of left) if (m.len > 0.01) { const piece = Math.min(m.len, L * 0.12); segs.push({ ground: m.ground, length: piece }); m.len -= piece; }
     return (st._segs = segs);
   },
-  // A bare state for the stat formulas: no perks, R&D, tuning or driver. Rally, so the setup counts.
-  evShell() { if (!Logic._evShell) { const s = Logic.newState(() => 0); s.discipline = "rally"; Logic._evShell = s; } return Logic._evShell; },
-  evLv(id, levels) { const f = DATA.events[id].levelScale; return { engine: levels.engine * f, tires: levels.tires * f, aero: levels.aero * f }; },
-  evTruck(ev) { return { id: "ev", equipped: ev.truck.equipped, slotLevels: Logic.evLv(ev.id, ev.truck.levels), setup: ev.truck.setup, driver: null }; },
-  stageTime(id, k, truck) {
-    const sh = Logic.evShell(), ctx = Logic.idleCtx(DATA.events[id].stages[k].cond || null);
-    return Logic.evSegments(id, k).reduce((a, s) => a + s.length / Logic.segmentSpeed(sh, truck, s.ground, ctx), 0);
+  // ---- v46: the cup as its own small game ----
+  // The cup world is a full game state (Logic.newState) in state.event.world, with its own discipline, car, money and parts.
+  // The UI swaps it in as "state" while you are in the cup garage; every normal screen (parts, setup, race) then just works.
+  cupDisc(id) { return "cup_" + id; },
+  cupTrack(id, k) { return "cup_" + id + "_" + k; },
+  prepareCups() {
+    for (const [id, E] of Object.entries(DATA.events)) {
+      const Cf = DATA.cups[id], order = E.stages.map((_, k) => Logic.cupTrack(id, k));
+      if (DATA.disciplines[Logic.cupDisc(id)]) continue;
+      DATA.disciplines[Logic.cupDisc(id)] = { name: E.name, available: false, cup: id, trackOrder: order, divisions: null, next: [],
+        mechanics: { brake: true, draft: true, boost: true, modes: true, wear: true, pit: true, weather: false, setup: true },
+        slots: ["engine", "tires", "aero"], startParts: E.startParts, perk: { stat: "none", perDivision: 0 }, gpName: E.name };
+      E.stages.forEach((st, k) => { const base = DATA.tracks[Cf.layouts[k]];
+        DATA.tracks[order[k]] = { name: st.name, refTime: base.refTime, rewardMult: 1 + k * 0.25, cup: id, layout: base.layout,
+          segments: Logic.evSegments(id, k).map(x => ({ ground: x.ground, length: x.length })),
+          race: { laps: Cf.laps, targetTime: 60, conditions: [st.cond || "dry"], bonus: Cf.prize[k], prize: Cf.prize[k], xp: 10 },
+          unlocks: { parts: [], tracks: [] } }; });
+    }
   },
-  // Best possible part set and setup for a truck with these levels (used for the ghost field and hints).
-  evBest(id, k, levels) {
-    const E = DATA.events[id], pool = slot => [E.startParts[slot], ...Object.keys(E.partPrice).filter(p => DATA.parts[p].slot === slot)];
+  // A bare cup state for the formulas (no driver level, no perks).
+  cupShell(id) { Logic._cupShell = Logic._cupShell || {}; if (!Logic._cupShell[id]) { const s = Logic.newState(() => 0.5); s.discipline = Logic.cupDisc(id); s.cup = { id }; Logic._cupShell[id] = s; } return Logic._cupShell[id]; },
+  // Best part set and setup for stage k at upgrade level L (the field and the ghosts are rated against it).
+  cupBestCar(id, k, L) {
+    const E = DATA.events[id], sh = Logic.cupShell(id), tid = Logic.cupTrack(id, k), ctx = Logic.idleCtx(E.stages[k].cond || null);
+    const pool = slot => [E.startParts[slot], ...Object.keys(E.partPrice).filter(p => DATA.parts[p].slot === slot)];
     let best = null;
-    for (const engine of pool("engine")) for (const tires of pool("tires")) for (const aero of pool("aero"))
-      for (let i = 0; i <= 20; i++) { const t = { equipped: { engine, tires, aero }, slotLevels: Logic.evLv(id, levels), setup: i / 20, driver: null }, time = Logic.stageTime(id, k, t);
-        if (!best || time < best.time) best = { time, equipped: t.equipped, setup: t.setup }; }
+    for (const engine of pool("engine")) for (const tires of pool("tires")) for (const aero of pool("aero")) for (let i = 0; i <= 10; i++) {
+      const car = { id: 0, equipped: { engine, tires, aero }, slotLevels: { engine: L, tires: L, aero: L }, setup: i / 10, driver: null, race: null, lapProgress: 0, lapElapsed: 0 };
+      const t = Logic.lapTime(sh, car, tid, ctx); if (!best || t < best.t) best = { t, car }; }
     return best;
   },
-  // Reference time per stage at the end of the week, and how much slower the field is on day d.
-  evBench(id, k) { const E = DATA.events[id]; E._bench = E._bench || []; if (E._bench[k] === undefined) { const L = E.bench.level; E._bench[k] = Logic.evBest(id, k, { engine: L, tires: L, aero: L }).time; } return E._bench[k]; },
-  evDayFactor(id, day) {
-    const E = DATA.events[id]; E._dayF = E._dayF || [];
-    if (E._dayF[day] === undefined) { const t = L => Logic.stageTime(id, 0, { equipped: E.startParts, slotLevels: Logic.evLv(id, { engine: L, tires: L, aero: L }), setup: 0.4, driver: null });
-      E._dayF[day] = Math.pow(t(E.capPerDay * Math.min(day, E.days)) / t(E.capPerDay * E.days), E.bots.dayGrowth); }
-    return E._dayF[day];
+  calibrateCups() {
+    for (const [id, E] of Object.entries(DATA.events)) { const Cf = DATA.cups[id]; Cf._bench = [];
+      E.stages.forEach((st, k) => { const tr = DATA.tracks[Logic.cupTrack(id, k)];
+        tr.race.targetTime = Logic.cupBestCar(id, k, Cf.fieldLevel[k]).t * Cf.laps;   // the race field: P1 rival = this time
+        Cf._bench[k] = Logic.cupBestCar(id, k, Cf.capPerDay * E.days).t * Cf.laps * Cf.pace; }); }
   },
+  // Max upgrade level per slot today in the cup world (null outside a cup). The day is set by cupSync.
+  cupCap(state) { return state.cup ? DATA.cups[state.cup.id].capPerDay * Math.min(DATA.events[state.cup.id].days, state.cup.day || 1) : null; },
+  cupRecord(state, trackId, time) {
+    if (!state.cup || !state.cupBest || !DATA.tracks[trackId] || !DATA.tracks[trackId].cup) return false;
+    const b = state.cupBest[trackId]; if (b === undefined || time < b) { state.cupBest[trackId] = time; return true; } return false;
+  },
+  // Each day one more stage track opens in the cup world.
+  cupSync(ev, now) { const w = ev.world; w.cup.day = Math.min(Logic.evData(ev).days, Logic.evDay(ev, now)); for (let k = 0; k < Logic.evOpenStages(ev, now); k++) { const t = Logic.cupTrack(ev.id, k); if (!w.unlockedTracks.includes(t)) w.unlockedTracks.push(t); } },
+  // Ghost time of team i on stage k on day d (they get faster during the week, like you).
+  evBench(id, k) { return DATA.cups[id]._bench[k]; },
+  evDayFactor(id, day) { const E = DATA.events[id], Cf = DATA.cups[id]; Cf._dayF = Cf._dayF || [];
+    const d = Math.min(Math.max(1, day), E.days);
+    if (Cf._dayF[d] === undefined) Cf._dayF[d] = Logic.cupBestCar(id, 0, Cf.capPerDay * d).t / Logic.cupBestCar(id, 0, Cf.capPerDay * E.days).t;
+    return Cf._dayF[d]; },
   evBotGap(id, i) { const b = DATA.events[id].bots; return b.gapMin + (b.gapMax - b.gapMin) * Math.pow(i / (b.count - 1), b.shape); },
   evBotName(i, id = DATA.eventOrder[0]) { const [a, n] = DATA.events[id].botWords; // v32: names per event
     return `${a[(i * 7) % a.length]} ${n[(i * 5 + Math.floor(i / a.length)) % n.length]}`; },
   // ---- event lifecycle ----
   startEvent(state, id, now) {
     if (state.event || !Logic.eventOpen(state)) return false;
-    const E = DATA.events[id];
-    state.event = { id, start: now, money: 0, parts: Object.values(E.startParts), best: E.stages.map(() => null), runs: 0, claimed: [], over: false,
-                    truck: { equipped: Object.assign({}, E.startParts), levels: { engine: 0, tires: 0, aero: 0 }, setup: 0.5 } };
+    const E = DATA.events[id], w = Logic.newState(() => 0.5);
+    w.discipline = Logic.cupDisc(id); w.cup = { id, day: 1 };
+    Object.assign(w, Logic.seasonFields(w));
+    w.money = DATA.cups[id].startMoney; w.cupBest = {}; w.region = state.region; w.lastSeen = now;
+    w.sponsors = { active: [], offers: [], done: [] };
+    for (const pid of Object.keys(E.partPrice)) if (!w.parts[pid]) w.parts[pid] = "available";
+    state.event = { id, start: now, world: w, claimed: [], over: false };
+    Logic.cupSync(state.event, now);
     return true;
   },
   evDay(ev, now) { return Math.max(1, Math.floor((now - ev.start) / Logic.EV_DAY) + 1); },
   evEnded(ev, now) { return Logic.evDay(ev, now) > Logic.evData(ev).days; },
   evOpenStages(ev, now) { return Math.min(Logic.evData(ev).days, Logic.evDay(ev, now), Logic.evData(ev).stages.length); },
   evLeft(ev, now) { return Math.max(0, (ev.start + Logic.evData(ev).days * Logic.EV_DAY - now) / 1000); },
-  evCap(ev, now) { const E = Logic.evData(ev); return E.capPerDay * Math.min(Logic.evDay(ev, now), E.days); },
-  evUpCost(ev, slot) { const u = Logic.evData(ev).upgrade[slot]; return Math.round(u.cost * Math.pow(u.growth, ev.truck.levels[slot])); },
-  evCanUp(ev, slot, now) { return !Logic.evEnded(ev, now) && ev.truck.levels[slot] < Logic.evCap(ev, now) && ev.money >= Logic.evUpCost(ev, slot); },
-  evUp(ev, slot, now) { if (!Logic.evCanUp(ev, slot, now)) return false; ev.money -= Logic.evUpCost(ev, slot); ev.truck.levels[slot] += 1; return true; },
-  evPartPrice(ev, pid) { return Logic.evData(ev).partPrice[pid] || 0; },
-  evBuyPart(ev, pid) { const p = Logic.evPartPrice(ev, pid); if (ev.parts.includes(pid) || !p || ev.money < p) return false; ev.money -= p; ev.parts.push(pid); return true; },
-  evEquip(ev, pid) { if (!ev.parts.includes(pid)) return false; ev.truck.equipped[DATA.parts[pid].slot] = pid; return true; },
-  evSetSetup(ev, v) { ev.truck.setup = Math.max(0, Math.min(1, Math.round(v * 100) / 100)); return true; },
-  // Ghost time of team i on stage k on day d (they get faster during the week, like you).
+  evBest(ev, k) { const t = ev.world.cupBest[Logic.cupTrack(ev.id, k)]; return t === undefined ? null : t; },
   evBotTime(ev, i, k, day) { return Logic.evBench(ev.id, k) * Logic.evBotGap(ev.id, i) * Logic.evDayFactor(ev.id, day); },
   evMissing(ev, k, day) { return Logic.evBotTime(ev, Logic.evData(ev).bots.count - 1, k, day) * 1.25; }, // not driven = slower than the last team
-  evTotal(ev, now) { const n = Logic.evOpenStages(ev, now), d = Math.min(Logic.evDay(ev, now), Logic.evData(ev).days); let t = 0; for (let k = 0; k < n; k++) t += ev.best[k] !== null ? ev.best[k] : Logic.evMissing(ev, k, d); return t; },
+  evTotal(ev, now) { const n = Logic.evOpenStages(ev, now), d = Math.min(Logic.evDay(ev, now), Logic.evData(ev).days); let t = 0; for (let k = 0; k < n; k++) t += Logic.evBest(ev, k) !== null ? Logic.evBest(ev, k) : Logic.evMissing(ev, k, d); return t; },
   evBoard(ev, now) {
     const E = Logic.evData(ev), n = Logic.evOpenStages(ev, now), d = Math.min(Logic.evDay(ev, now), E.days), list = [];
     for (let i = 0; i < E.bots.count; i++) { let t = 0; for (let k = 0; k < n; k++) t += Logic.evBotTime(ev, i, k, d); list.push({ name: Logic.evBotName(i, ev.id), time: t }); }
@@ -2513,17 +2551,7 @@ const Logic = {
     return list.sort((a, b) => a.time - b.time).map((x, i) => Object.assign(x, { rank: i + 1 }));
   },
   evRank(ev, now) { return Logic.evBoard(ev, now).find(x => x.me).rank; },
-  evStagesDone(ev) { return ev.best.filter(t => t !== null).length; },
-  // Drive stage k: instant, the time follows from truck, parts and setup. Pays event money; best time counts.
-  driveStage(ev, k, now) {
-    if (Logic.evEnded(ev, now) || k >= Logic.evOpenStages(ev, now)) return null;
-    const E = Logic.evData(ev), d = Math.min(Logic.evDay(ev, now), E.days), time = Logic.stageTime(ev.id, k, Logic.evTruck(ev));
-    const ref = Logic.evBotTime(ev, Math.round(E.bots.count / 2), k, d), q = Math.max(E.runPay.min, Math.min(E.runPay.max, Math.pow(ref / time, 2)));
-    const pay = Math.round(E.runPay.base * Math.pow(E.runPay.perDay, d - 1) * q), before = ev.best[k], pb = before === null || time < before;
-    if (pb) ev.best[k] = time;
-    ev.money += pay; ev.runs += 1;
-    return { k, time, pay, pb, before };
-  },
+  evStagesDone(ev) { return ev.world.cupBest ? Object.keys(ev.world.cupBest).length : 0; },
   // Milestones reached and not yet paid. Paying gives moeren + money (in the real game, scaled like race prizes).
   evMilestoneDone(ev, m, now) { return m.test === "stages" ? Logic.evStagesDone(ev) >= m.n : Logic.evStagesDone(ev) > 0 && Logic.evRank(ev, now) <= m.n; },
   evCash(state, m) { return Math.round(m.cash * DATA.tracks[Logic.finalTrack(state)].race.prize * Logic.moneyMult(state)); },
@@ -2599,7 +2627,9 @@ const Logic = {
     const lv = Object.assign({}, car.slotLevels), tmp = Object.assign({}, car, { slotLevels: lv }), per = {};
     let money = state.money, levels = 0, cost = 0;
     while (levels < cap) {
-      const sl = Logic.slots(state).slice().sort((a, b) => Logic.upgradeCost(state, tmp, a) - Logic.upgradeCost(state, tmp, b))[0];
+      const capL = Logic.cupCap(state), open = Logic.slots(state).filter(x => capL === null || lv[x] < capL); // v46: cup cap
+      if (!open.length) break;
+      const sl = open.sort((a, b) => Logic.upgradeCost(state, tmp, a) - Logic.upgradeCost(state, tmp, b))[0];
       const c = Logic.upgradeCost(state, tmp, sl);
       if (!(c <= money)) break;
       money -= c; lv[sl] += 1; per[sl] = (per[sl] || 0) + 1; levels++; cost += c;
@@ -2659,7 +2689,7 @@ const Logic = {
     if (!Number.isFinite(merged.coinsEarned)) merged.coinsEarned = 0;
     for (const c of merged.cars) { if (!c.body) c.body = "std"; if (c.endu === undefined) c.endu = null; if (c.driver === undefined) c.driver = null; }
     if (merged.gp === undefined) merged.gp = null;
-    if (merged.event === undefined) merged.event = null; if (!Array.isArray(merged.eventHistory)) merged.eventHistory = []; // v30
+    if (merged.event === undefined || (merged.event && !merged.event.world)) merged.event = null; /* v46: old instant-stage event */ if (!Array.isArray(merged.eventHistory)) merged.eventHistory = []; // v30
     if (merged.region === undefined) merged.region = null; // v32: null = not chosen yet (the UI guesses from the time zone)
     Logic.renameParts(merged); // v28
     // v15: saves broken by the old corner bug have money/reputation saved as null (NaN). Repair them.
@@ -2731,7 +2761,9 @@ function loadGame() {
   try { const txt = localStorage.getItem(SAVE_KEY); if (txt) { const s = Logic.deserialize(txt); if (s) return s; } } catch (e) { /* storage unavailable or corrupt: start fresh */ }
   return Logic.newState();
 }
-function saveGame() { state.lastSeen = Date.now(); try { localStorage.setItem(SAVE_KEY, Logic.serialize(state)); } catch (e) { /* ignore */ } }
+function saveGame() { state.lastSeen = Date.now(); try { localStorage.setItem(SAVE_KEY, Logic.serialize(MAIN || state)); } catch (e) { /* ignore */ } } // v46: in the cup, state = cup world, MAIN = your team (holds it)
+let MAIN = null; // v46: your own team while you are in the cup garage (then "state" is the cup world)
+const TOP = () => MAIN || state;
 let state = loadGame();
 // An active race cannot continue after a reload (you were not there to brake): it is dropped. Passive races continue.
 for (const c of state.cars) if (c.race && (!c.race.passive || c.race.phase === "prep")) Logic.abandonRace(state, c) || Logic.cancelRace(state, c);
@@ -2746,7 +2778,7 @@ const C = {
   gravel: "#dcb877", kerbR: "#e5486b", kerbW: "#f4f4f4", cone: "#ff8a1f", drum: "#3c6fd8", leaf: "#2f9a48", leaf2: "#48b45a", trunk: "#7a5232",
   stand: "#cdd3dc", roof: "#ff6a2b", glass: "#9ad8ff", pot: "#c4683d", purple: "#9b59b6",
 };
-const GAME_VERSION = "v45"; // shown small in the garage corner. Bump on every build.
+const GAME_VERSION = "v46"; // shown small in the garage corner. Bump on every build.
 const VIEW = {
   buildingIcon: { bay2: "🚗", sim: "🎮", office: "📋", crew: "⏱️", store: "📦", bay3: "🚙", shopw: "🧱" }, // v22. v33: shopw
   groundColor: { tarmac: "#555b68", dirt: "#9c5a3c", cobble: "#8a8f99", ice: "#cfeefc", gravel: "#c49a5c", snow: "#e6edf6", sand: "#ecd59a", mud: "#6f4c2e", water: "#3c8cff" },
@@ -3080,9 +3112,17 @@ const ENV_THEMES = {
   kart:     { name: "Kartbaan",  bg: "#86c86c", groundA: "#86c86c", groundB: "#7dbf63", staff: 1, lamps: 2 },
   village:  { name: "Rally-loods", bg: "#8fcb72", groundA: "#8fcb72", groundB: "#86c269", staff: 2, lamps: 3 },
   industry: { name: "Bedrijfshal", bg: "#b9bec6", groundA: "#bcc1c9", groundB: "#b3b8c0", staff: 4, lamps: 3 },
+  // v46: the small cup garages (Colt: "klein", a few days only). One bay, one helper.
+  cupsnow:  { name: "Berghut",     bg: "#e9f0f7", groundA: "#eef3f8", groundB: "#e3eaf2", staff: 1, lamps: 1, road: "#8f97a3",
+              colors: { wall: "#8a5a3c", wallDark: "#6e462e", trim: "#4a2f1f", floorA: "#9a8f80", floorB: "#918676", door: "#7a4a32", leaf: "#2f6b4f", leaf2: "#e8eef4", grassA: "#eef3f8", grassB: "#e3eaf2" } },
+  cupbeach: { name: "Strandhut",   bg: "#f3dca0", groundA: "#f3dca0", groundB: "#ecd395", staff: 1, lamps: 1, road: "#b9a27a",
+              colors: { wall: "#f4efe3", wallDark: "#ddd4c0", trim: "#4fa3c7", floorA: "#d9cbb0", floorB: "#d1c2a6", door: "#4fa3c7", leaf: "#3f9a4f", leaf2: "#5cb85c", grassA: "#f3dca0", grassB: "#ecd395" } },
+  cupsand:  { name: "Woestijnkamp", bg: "#e6c48a", groundA: "#e6c48a", groundB: "#ddb97d", staff: 1, lamps: 1, road: "#b8956a",
+              colors: { wall: "#c98a52", wallDark: "#a86f3f", trim: "#6b4528", floorA: "#b89c78", floorB: "#ae926e", door: "#8a5a3c", leaf: "#5a8f3c", leaf2: "#7aa84f", grassA: "#e6c48a", grassB: "#ddb97d" } },
 };
+const isCupEnv = () => ENV.startsWith("cup");
 const C_DEFAULT = { ...C };
-function applyTheme() { Object.assign(C, C_DEFAULT, ENV_THEMES[ENV].colors || {}); Object.assign(C, ysLook().colors); }
+function applyTheme() { Object.assign(C, C_DEFAULT, ENV_THEMES[ENV].colors || {}); if (!isCupEnv()) Object.assign(C, ysLook().colors); } // v46: a cup garage keeps its own look
 // v32: the jaargetijde dresses the world: ground and tree colours, and what falls from the sky. View only.
 const YS_LOOK = {
   winter: { ground: ["#eef3f8", "#e3eaf2"], colors: { leaf: "#3f7d5c", leaf2: "#dfe8ef" }, fall: { n: 70, color: "rgba(255,255,255,.9)", size: 2.2, speed: 0.18, drift: 0.05 } },
@@ -3091,7 +3131,7 @@ const YS_LOOK = {
   autumn: { ground: ["#b9b26a", "#aea762"], colors: { leaf: "#d9832b", leaf2: "#c9a03a" }, fall: { n: 22, color: "#d9832b", size: 3, speed: 0.14, drift: 0.2 } },
 };
 const ysLook = () => YS_LOOK[Logic.yearSeason(state)] || YS_LOOK.summer;
-const ysGround = T => { const g = ysLook().ground; return g && (ENV !== "industry" || Logic.yearSeason(state) === "winter") ? { groundA: g[0], groundB: g[1], bg: g[0] } : T; };
+const ysGround = T => { const g = ysLook().ground; return g && !isCupEnv() && (ENV !== "industry" || Logic.yearSeason(state) === "winter") ? { groundA: g[0], groundB: g[1], bg: g[0] } : T; };
 let fallBits = [];
 function drawFall(dt, f) { // screen space, like the rain
   if (!f) return;
@@ -3162,6 +3202,11 @@ function envFlats() {
     out.push(...ribbon(KART.geo, KART.w + 0.36, C.kerbW, false), ...ribbon(KART.geo, KART.w, "#4c525e", true));
     out.push(quad(0.2, 8.45, 0.35, 9.35, C.white), quad(0.35, 8.45, 0.5, 9.35, C.ink));  // start/finish
     out.push(quad(-2.4, 7.8, -1.4, 13.4, C.gravel));
+  } else if (isCupEnv()) { // v46: small cup garages
+    out.push(quad(2.2, NY + 0.6, 3.3, 12, ENV === "cupsnow" ? "#d6dee8" : ENV === "cupbeach" ? "#e4c98a" : "#cfa874")); // path
+    if (ENV === "cupbeach") { out.push(quad(-16, 11, 24, 24, "#4fb3d9")); out.push(quad(-16, 10.4, 24, 11, "#bfe6f2")); }      // sea and surf
+    if (ENV === "cupsnow") out.push(quad(NX + 2, 2, NX + 7, 8, "#cfe4f6"));                                                  // frozen pond
+    if (ENV === "cupsand") for (let k = 0; k < 4; k++) out.push(quad(NX + 1.5 + k * 1.4, 1 + k * 1.8, NX + 2.7 + k * 1.4, 1.6 + k * 1.8, "#d2ab72")); // tracks in the sand
   } else if (ENV === "industry") {
     out.push(quad(NX + 0.6, -4.2, NX + 6, NY + 4, "#a9aeb6"));
     for (let k = 0; k < 5; k++) out.push(quad(NX + 3.8, 0.4 + k * 1.3, NX + 5.8, 0.46 + k * 1.3, C.line));
@@ -3200,6 +3245,24 @@ function envList(t) {
     out.push(box(NX + 1.0, 2.0, 0, 1.0, 1.4, 0.5, C.wood), box(NX + 1.1, 2.1, 0.5, 0.35, 0.35, 0.35, C.red), box(NX + 1.5, 2.6, 0.5, 0.35, 0.35, 0.35, C.gold)); // pit crate
     // two karts lapping
     [[0, C.blue], [0.47, C.green]].forEach(([o, col]) => { const a = TrackGeo.at(KART.geo, t * 0.045 + o); out.push(...carParts(a.x, a.y, 0, a.ang, col, 0.45)); });
+  } else if (isCupEnv()) { // v46
+    out.length = 0;
+    if (ENV === "cupsnow") {
+      [[-3.2, -2.5, 1.3], [-3.6, 1.5, 1.1], [-2.8, 4.8, 1.25], [1.5, -7, 1.2], [5, -7.4, 1.0], [NX + 2.5, 9, 1.2], [-2, 10, 1.1]].forEach(([x, y, sc]) => {
+        out.push(...tree(x, y, sc, C.leaf)); out.push(box(x + 0.15 * sc, y + 0.15 * sc, 1.85 * sc, 0.52 * sc, 0.52 * sc, 0.12, "#ffffff", { noShadow: true })); });
+      out.push(box(NX + 1.4, 1.0, 0, 0.8, 0.8, 0.7, "#ffffff"), box(NX + 1.55, 1.15, 0.7, 0.5, 0.5, 0.5, "#ffffff"), box(NX + 1.7, 1.3, 1.2, 0.2, 0.2, 0.08, "#ff8a1f", { noShadow: true })); // snowman
+      out.push(box(1.0, NY + 1.6, 0, 1.2, 0.5, 0.18, "#c0392b"), box(1.0, NY + 1.6, 0.18, 0.08, 0.5, 0.3, "#c0392b")); // sled
+      out.push(...fence(-4, 12.5, 10, 12.5, "#8a5f3c"));
+    } else if (ENV === "cupbeach") {
+      [[NX + 2.4, 2.0], [NX + 3.6, 6.0], [-2.6, 7.5], [8.8, 9.2]].forEach(([x, y]) => out.push(box(x, y, 0, 0.18, 0.18, 2.2, C.trunk), box(x - 0.55, y - 0.55, 2.1, 1.3, 1.3, 0.25, C.leaf)));
+      out.push(box(1.2, NY + 2.0, 0, 0.08, 0.08, 1.4, C.metal), box(0.6, NY + 1.4, 1.35, 1.3, 1.3, 0.12, "#e5486b", { noShadow: true })); // parasol
+      out.push(box(4.6, NY + 1.8, 0, 0.35, 1.4, 0.08, "#ffc94a")); // surfboard
+      out.push(box(NX + 1.2, 8.0, 0, 0.6, 0.6, 0.45, "#e8e2d6"), box(NX + 1.25, 8.05, 0.45, 0.5, 0.5, 0.05, "#c0392b")); // cooler
+    } else {
+      [[NX + 2, -1, 2.6, 1.6, 0.6], [-4, 3, 2.2, 2.6, 0.7], [NX + 4, 6, 3, 2, 0.5], [4, NY + 4, 2.4, 1.2, 0.4]].forEach(([x, y, w2, d, h]) => out.push(box(x, y, 0, w2, d, h, "#dcb67a"), box(x + 0.4, y + 0.3, h, w2 - 0.8, d - 0.6, h * 0.6, "#e6c48a"))); // dunes
+      [[NX + 1.6, 2.6], [-2.4, 8.2], [7.5, NY + 2.6]].forEach(([x, y]) => out.push(box(x, y, 0, 0.25, 0.25, 1.2, C.leaf), box(x - 0.3, y + 0.05, 0.5, 0.3, 0.15, 0.15, C.leaf), box(x - 0.3, y + 0.05, 0.5, 0.15, 0.15, 0.45, C.leaf))); // cactus
+      out.push(box(0.8, NY + 1.8, 0, 1.6, 1.2, 0.9, "#e8e2d6"), box(0.8, NY + 1.8, 0.9, 1.6, 1.2, 0.12, "#c4683d")); // tent
+    }
   } else if (ENV === "industry") {
     // our team truck, containers, a neighbouring hall
     out.push(box(NX + 1.0, 5.2, 0.2, 1.3, 1.2, 1.25, C.team), box(NX + 1.05, 6.35, 0.75, 1.2, 0.05, 0.45, C.glass, { noShadow: true }));
@@ -3584,7 +3647,7 @@ function drawWorld(dt) {
   }
   baseTransform();
   if (!inGarageView() && RS.car.race && RS.car.race.conditionId === "wet") drawRain(dt);
-  if (inGarageView()) drawFall(dt, ysLook().fall); else if (RS.car.race && RS.car.race.conditionId === "frost") drawFall(dt, YS_LOOK.winter.fall); // v32
+  if (inGarageView()) drawFall(dt, ENV === "cupsnow" ? YS_LOOK.winter.fall : isCupEnv() ? null : ysLook().fall); else if (RS.car.race && RS.car.race.conditionId === "frost") drawFall(dt, YS_LOOK.winter.fall); // v32
   if (FX.flash > 0.01 && !reduceMotion) { ctx.globalAlpha = FX.flash; ctx.fillStyle = FX.flashCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.8); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(10,20,40,.26)");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -3748,7 +3811,8 @@ let hotEls = [];
 function placeHotspots() {
   const layer = $("garageLayer"); layer.innerHTML = ""; hotEls = [];
   if (SCREEN !== "garage") return;
-  const spots = Object.entries(VIEW.garage.hotspots).filter(([k]) => k !== "setup" || Logic.has(state, "setup")).map(([k, h]) => ({ key: k, ...h }));
+  const spots = Object.entries(VIEW.garage.hotspots).filter(([k]) => (k !== "setup" || Logic.has(state, "setup")) && (!MAIN || ["parts", "setup", "season"].includes(k)))
+    .map(([k, h]) => ({ key: k, ...h, label: MAIN && k === "season" ? "Cup" : h.label })); // v46: the small cup garage
   for (let i = 1; i < state.cars.length; i++) { const L = liftOf(i); spots.push({ key: "car" + i, x: L.x + 1.0, y: L.y + 1.0, z: 1.75, label: "Auto " + (i + 1) }); }
   for (const h of spots) {
     const b = document.createElement("button");
@@ -3899,7 +3963,9 @@ function groundChips(car, partId) {
 }
 function unlockSource(pid) { for (const [tid, t] of Object.entries(DATA.tracks)) if (t.unlocks.parts.includes(pid) || t.topPrize === pid) return t.name + (t.topPrize === pid ? " (topprijs)" : ""); return "?"; }
 
+const CUP_TO_EVENT = new Set(["team", "sponsors", "room", "season", "lab", "drivers", "shopw", "shop"]); // v46
 function openSheet(kind) {
+  if (MAIN && CUP_TO_EVENT.has(kind)) kind = "event";
   if (sheetKind !== kind) $("sheet").classList.remove("info"); // (i) text closes again on another menu
   sheetKind = kind;
   const navBtn = NAV_OF[SHEET_GROUP[kind]], navEl = $("nav"); // v34: menus sit above the nav
@@ -4362,6 +4428,7 @@ function renderRaceSheetMain(body, car) {
 }
 // ---- v20: endurance in the race menu ----
 function enduranceTile(car) {
+  if (state.cup) return "";
   if (!Logic.enduranceOpen(state)) return `<button class="endu" disabled><b>Endurance 🔒</b>Bouw eerst de ${DATA.buildings[DATA.endurance.requires].name} (Seizoen).</button>`;
   const other = Logic.enduranceCar(state);
   if (other) return `<button class="endu" disabled><b>Endurance</b>${carName(other)} rijdt al endurance.</button>`;
@@ -4455,104 +4522,106 @@ function evGoodOn(pid) { // the grounds where this part is strongest: short hint
 }
 // v32: the event shown: the running one, else the one you can start now (a holiday cup or Dakar). evPick = TEST override.
 let evPick = null;
-const evShownId = () => state.event ? state.event.id : evPick || Logic.eventNow(state, evNow());
+const evShownId = () => TOP().event ? TOP().event.id : evPick || Logic.eventNow(TOP(), evNow());
 function ysPill() {
   const b = $("ysPill"); if (!b) return;
   b.hidden = SCREEN !== "garage"; if (b.hidden) return;
+  if (MAIN) { if (b.dataset.ys !== "home") { b.dataset.ys = "home"; b.textContent = "🏠"; b.setAttribute("aria-label", "Terug naar je eigen team"); } return; } // v46: in the cup: back home
+  b.setAttribute("aria-label", "Jaargetijde en regio");
   const ys = Logic.yearSeason(state); if (b.dataset.ys !== ys) { b.dataset.ys = ys; b.textContent = DATA.yearSeasons[ys].icon; }
 }
 function evPill() {
   ysPill();
   const b = $("evPill"); if (!b) return;
-  const open = Logic.eventOpen(state) && SCREEN === "garage";
+  const open = Logic.eventOpen(TOP()) && SCREEN === "garage";
   b.hidden = !open; if (!open) return;
-  const ev = state.event, now = evNow(), E = DATA.events[evShownId()];
+  const ev = TOP().event, now = evNow(), E = DATA.events[evShownId()];
   b.classList.toggle("snow", E.look === "snow"); b.classList.toggle("beach", E.look === "beach");
   if (!ev) { b.innerHTML = `<span class="evflag">${E.icon}</span><b>${E.short}</b><small>Nieuw!</small>`; b.classList.add("todo"); return; }
   if (Logic.evEnded(ev, now)) { b.innerHTML = `<span class="evflag">🏆</span><b>${E.short}</b><small>Uitslag!</small>`; b.classList.add("todo"); return; }
-  const fresh = ev.best[Logic.evOpenStages(ev, now) - 1] === null;
+  const fresh = Logic.evBest(ev, Logic.evOpenStages(ev, now) - 1) === null;
   b.innerHTML = `<span class="evflag">${E.icon}</span><b>Dag ${Logic.evDay(ev, now)}</b><small>P${Logic.evRank(ev, now)}</small>`;
   b.classList.toggle("todo", fresh);
 }
-function evClaim() { // milestones and the end of the week, also when the screen is closed
-  if (!state.event) return;
+function evClaim() { // milestones and the end of the week, also when the screen is closed. Moeren and money go to your own team.
+  const T = TOP(); if (!T.event) return;
   const now = evNow();
-  for (const g of Logic.claimMilestones(state, now)) { banner(`${g.m.name}! +${g.m.coins} moeren`, "good"); bump("coinChip"); }
-  if (Logic.evEnded(state.event, now) && !state.event.over) Logic.finishEvent(state, now);
+  if (!T.event.over) Logic.cupSync(T.event, now);
+  for (const g of Logic.claimMilestones(T, now)) banner(`${g.m.name}! +${g.m.coins} moeren`, "good");
+  if (Logic.evEnded(T.event, now) && !T.event.over) Logic.finishEvent(T, now);
   renderTop(true); saveGame();
 }
+// ---- v46: into and out of the cup garage. The cup world takes the place of "state"; your team waits in MAIN and
+// catches up afterwards like after time away (the welcome screen shows what it earned). ----
+function refreshWorld() {
+  sel = 0; flatCache = null; giKey = ""; topKey = ""; GS.cars = []; GS.crew = null;
+  doneSeen = state.sponsors.done.length; skinsSeen = state.skins.length;
+  document.body.classList.toggle("incup", !!MAIN);
+  const sn = document.querySelector('#nav [data-open="season"]'); if (sn && sn.lastChild && sn.lastChild.nodeType === 3) sn.lastChild.textContent = MAIN ? "Cup" : "Seizoen";
+  syncGarageCars(); placeHotspots(); renderTop(true); updateGinfo(true); evPill();
+}
+function enterCup() {
+  const T = TOP(); if (MAIN || !T.event || T.event.over) return;
+  closeSheet(); T.lastSeen = Date.now(); saveGame();
+  MAIN = T; state = T.event.world; Logic.cupSync(MAIN.event, evNow());
+  const away = state.lastSeen ? (Date.now() - state.lastSeen) / 1000 : 0;
+  refreshWorld();
+  if (away > DATA.balance.offlineMinSeconds) runOffline(); else state.lastSeen = Date.now();
+  banner(DATA.events[MAIN.event.id].name, "good"); saveGame();
+}
+function leaveCup() {
+  if (!MAIN) return;
+  closeSheet(); state.lastSeen = Date.now(); for (const c of state.cars) Logic.cancelRace(state, c);
+  state = MAIN; MAIN = null;
+  refreshWorld(); runOffline(); evClaim(); saveGame();
+}
+function fmtCup(sec) { const m = Math.floor(sec / 60), x = sec - m * 60; return `${m}:${x.toFixed(1).padStart(4, "0")}`; }
 function renderEventSheet(body) {
-  const ev = state.event, now = evNow(), id = evShownId(), E = DATA.events[id], heroCls = E.look === "sand" ? "" : E.look;
+  const T = TOP(), ev = T.event, now = evNow(), id = evShownId(), E = DATA.events[id], Cf = DATA.cups[id], heroCls = E.look === "sand" ? "" : E.look;
+  const days = `ev-days ${E.stages.length === 5 ? "d5" : ""}`;
   if (!ev) {
     const others = Object.keys(DATA.events);
     body.innerHTML = `<h2>${E.icon} ${E.name}</h2><div class="ev-hero ${heroCls}"><canvas id="evThumb"></canvas></div>
-      <div class="ev-days">${E.stages.map((s, k) => `<div style="--c:${VIEW.groundInk[evMainGround(id, k)]}">${EV_DAYNAMES[k]}<b>${k + 1}</b>${DATA.grounds[evMainGround(id, k)].short}</div>`).join("")}</div>
-      <div class="ev-facts"><span>🚚 Eigen truck</span><span>📅 ${E.days} dagen</span><span>🏆 ${E.bots.count + 1} teams</span><span>🔩 tot ${E.milestones.reduce((a, m) => a + m.coins, 0) + E.topBonus.coins} moeren</span></div>
-      <button class="act primary" id="evStart">Start: ${E.name}</button>
-      <p class="note">Elke dag een nieuwe etappe. Je eigen team rijdt gewoon door.${id !== DATA.eventOrder[0] ? " Alleen rond de feestdag, 1× per jaar." : ""}</p>
+      <div class="${days}">${E.stages.map((s, k) => `<div style="--c:${VIEW.groundInk[evMainGround(id, k)]}">${EV_DAYNAMES[k]}<b>${k + 1}</b>${DATA.grounds[evMainGround(id, k)].short}</div>`).join("")}</div>
+      <div class="ev-facts"><span>🏠 Eigen garage</span><span>🏁 Echte races</span><span>📅 ${E.days} dagen</span><span>🏆 ${E.bots.count + 1} teams</span><span>🔩 tot ${E.milestones.reduce((a, m) => a + m.coins, 0) + E.topBonus.coins} moeren</span></div>
+      <button class="act primary ev-go" id="evStart">Start: ${E.name}</button>
+      <p class="note">Elke dag een nieuwe baan. Je eigen team rijdt gewoon door.${id !== DATA.eventOrder[0] ? " Alleen rond de feestdag, 1× per jaar." : ""}</p>
       <div class="btns" style="margin-top:10px"><button class="act test" id="evSwap">TEST: ander event</button></div>`;
     $("evSwap").onclick = () => { evPick = others[(others.indexOf(id) + 1) % others.length]; evPill(); openSheet("event"); };
-    drawThumb($("evThumb"), { id: 0, equipped: E.startParts, setup: 0.5, skin: E.skin }, null, E.skin, "truck");
-    $("evStart").onclick = () => { if (Logic.startEvent(state, id, evNow())) { evSel = 0; saveGame(); banner(E.name + "!", "good"); evPick = null; evPill(); openSheet("event"); } };
+    drawThumb($("evThumb"), { id: 0, equipped: E.startParts, setup: 0.5, skin: E.skin }, null, E.skin);
+    $("evStart").onclick = () => { if (Logic.startEvent(T, id, evNow())) { evPick = null; saveGame(); enterCup(); } };
     return;
   }
   if (ev.over || Logic.evEnded(ev, now)) {
-    if (!ev.over) Logic.finishEvent(state, now);
+    if (!ev.over) Logic.finishEvent(T, now);
     const f = ev.final;
     body.innerHTML = `<h2>${E.name} · uitslag</h2><div class="ev-final"><span class="ic">${f.rank <= 3 ? "🏆" : f.top ? "🥇" : "🏁"}</span><b>P${f.rank}</b><small>van ${E.bots.count + 1} teams</small></div>
       <div class="ev-facts"><span>🔩 +${f.coins} moeren</span>${f.top ? `<span>🥇 top 10%</span>` : ""}${f.skin ? `<span>🎨 ${DATA.skins[f.skin].name}-lak</span>` : ""}</div>
-      <button class="act primary" id="evClose">Ophalen</button><p class="note">In de echte app start dan een nieuw event op een vaste dag.</p>`;
-    $("evClose").onclick = () => { Logic.closeEvent(state); saveGame(); bump("coinChip"); renderTop(true); evPill(); closeSheet(); };
+      <button class="act primary ev-go" id="evClose">Ophalen</button><p class="note">In de echte app start dan een nieuw event op een vaste dag.</p>`;
+    $("evClose").onclick = () => { leaveCup(); Logic.closeEvent(TOP()); saveGame(); bump("coinChip"); renderTop(true); evPill(); closeSheet(); };
     return;
   }
-  const open = Logic.evOpenStages(ev, now), day = Logic.evDay(ev, now), cap = Logic.evCap(ev, now);
-  if (evSel === null || evSel >= open) evSel = open - 1;
-  const k = evSel, st = E.stages[k], truck = Logic.evTruck(ev), board = Logic.evBoard(ev, now), me = board.find(x => x.me);
+  Logic.cupSync(ev, now);
+  const open = Logic.evOpenStages(ev, now), day = Logic.evDay(ev, now), board = Logic.evBoard(ev, now), me = board.find(x => x.me);
   const shown = board.filter(x => x.rank <= 3 || Math.abs(x.rank - me.rank) <= 1), topT = board[E.topBonus.rank - 1];
-  const slots = ["engine", "tires", "aero"], pool = sl => [E.startParts[sl], ...Object.keys(E.partPrice).filter(p => DATA.parts[p].slot === sl)];
-  const armed = key => evArmed.id === key && Date.now() < evArmed.until;
-  const grounds = [...new Set(st.mix.map(m => m[0]))];
+  const w = ev.world, car = w.cars[0], cap = Logic.cupCap(w);
   body.innerHTML = `<h2>${E.icon} ${E.name}</h2>
-    <div class="ev-head"><span>📅 Dag ${day}/${E.days} · nog ${evLeftText(Logic.evLeft(ev, now))}</span><span class="ev-cash">🪙 ${fmt(ev.money)}</span></div>
-    <div class="ev-days">${E.stages.map((s, i) => { const lock = i >= open, b = ev.best[i];
-      return `<button data-evk="${i}" aria-pressed="${i === k}" ${lock ? "disabled" : ""} style="--c:${VIEW.groundInk[evMainGround(id, i)]}">${EV_DAYNAMES[i]}<b>${lock ? "🔒" : b !== null ? "✓" : i + 1}</b>${DATA.grounds[evMainGround(id, i)].short}</button>`; }).join("")}</div>
-    <div class="ev-card">
-      <div class="ev-st"><b>${k + 1}. ${st.name}</b>${st.cond ? `<span class="tag gold">${DATA.conditions[st.cond].name.replace(" (PLACEHOLDER)", "")}</span>` : ""}</div>
-      ${evStrip(id, k)}
-      <div class="chips">${st.mix.map(m => `<span>${DATA.grounds[m[0]].short} ${m[1]}%</span>`).join("")}</div>
-      <div class="ev-times"><div><small>Jouw beste</small><b>${ev.best[k] !== null ? fmtRally(ev.best[k], id) : "–"}</b></div><div><small>Snelste team</small><b>${fmtRally(Logic.evBotTime(ev, 0, k, day), id)}</b></div></div>
-      ${evLast && evLast.k === k ? `<div class="ev-res ${evLast.pb ? "pb" : ""}"><b>${fmtRally(evLast.time, id)}</b><span>${evLast.pb ? "Nieuw record!" : "+" + fmtRally(evLast.time - evLast.before, id).replace(/^0:/, "")}</span><span>🪙 +${fmt(evLast.pay)}</span></div>` : ""}
-      <button class="act primary" id="evDrive">▶ Rij etappe</button>
-    </div>
-    <h3>Truck</h3>
-    <div class="ev-truck"><canvas id="evThumb"></canvas><div>${slots.map(sl => `<div class="ev-slot">${pool(sl).map(pid => { const own = ev.parts.includes(pid), on = ev.truck.equipped[sl] === pid, pr = Logic.evPartPrice(ev, pid);
-      return `<button data-evp="${pid}" aria-pressed="${on}" class="${own ? "" : "buy"} ${armed(pid) ? "armed" : ""}"><span class="ic">${partIcon(pid)}</span><span class="n">${shortName(DATA.parts[pid].name)}</span><span class="g">${armed(pid) ? "Tik: koop" : own ? evGoodOn(pid) : "🪙 " + pr}</span></button>`; }).join("")}</div>`).join("")}</div></div>
-    <label for="evSetup" class="ev-setl"><span>Zacht</span><b>Vering ${ev.truck.setup.toFixed(2)}</b><span>Stijf</span></label>
-    <input type="range" id="evSetup" min="0" max="1" step="0.01" value="${ev.truck.setup}">
-    <div class="ev-ticks">${grounds.filter(g => DATA.grounds[g].setupOptimum !== null && DATA.grounds[g].setupOptimum !== undefined).map(g => `<span style="left:${DATA.grounds[g].setupOptimum * 100}%;color:var(--ink)">│${DATA.grounds[g].short}</span>`).join("")}</div>
-    <h3>Sleutelen <span class="ss-free">max lvl ${cap} vandaag</span></h3>
-    ${slots.map(sl => { const L = ev.truck.levels[sl], c = Logic.evUpCost(ev, sl), full = L >= cap;
-      return `<div class="ev-up"><b>${E.upgrade[sl].name}</b><i><em style="width:${L / (E.capPerDay * E.days) * 100}%"></em><u style="left:${cap / (E.capPerDay * E.days) * 100}%"></u></i><button class="act small" data-evu="${sl}" ${Logic.evCanUp(ev, sl, now) ? "" : "disabled"}>${full ? "MAX" : "▲ 🪙 " + fmt(c)}</button></div>`; }).join("")}
+    <div class="ev-head"><span>📅 Dag ${day}/${E.days} · nog ${evLeftText(Logic.evLeft(ev, now))}</span><span class="ev-cash">🪙 ${fmt(w.money)}</span></div>
+    ${MAIN ? "" : `<div class="ev-hero ${heroCls}"><canvas id="evThumb"></canvas></div>`}
+    <div class="${days}">${E.stages.map((s, i) => { const lock = i >= open, b = Logic.evBest(ev, i);
+      return `<div style="--c:${VIEW.groundInk[evMainGround(id, i)]};${lock ? "opacity:.38" : ""}">${EV_DAYNAMES[i]}<b>${lock ? "🔒" : b !== null ? "✓" : i + 1}</b>${b !== null ? `<small>${fmtCup(b)}</small>` : DATA.grounds[evMainGround(id, i)].short}</div>`; }).join("")}</div>
+    <button class="act primary ev-go" id="evGo">${MAIN ? "🏠 Terug naar je team" : "🏁 Naar de cup-garage"}</button>
+    <div class="ev-facts"><span>▲ max lvl ${cap} vandaag</span><span>🚗 lvl ${car.slotLevels.engine}/${car.slotLevels.tires}/${car.slotLevels.aero}</span></div>
     <h3>Klassement <span class="ss-free">P${me.rank} van ${board.length}</span></h3>
-    <div class="ev-board">${shown.map((x, i) => `${i && x.rank - shown[i - 1].rank > 1 ? `<div class="gap">···</div>` : ""}<div class="${x.me ? "me" : ""}"><span>${x.rank}</span><span>${x.me ? "Jouw team" : x.name}</span><span>${fmtRally(x.time, id)}</span></div>`).join("")}</div>
-    <p class="note">Top 10 = ${fmtRally(topT.time, id)}. Niet gereden etappe = straftijd.</p>
+    <div class="ev-board">${shown.map((x, i) => `${i && x.rank - shown[i - 1].rank > 1 ? `<div class="gap">···</div>` : ""}<div class="${x.me ? "me" : ""}"><span>${x.rank}</span><span>${x.me ? "Jouw team" : x.name}</span><span>${fmtCup(x.time)}</span></div>`).join("")}</div>
+    <p class="note">Telt: je snelste race per baan, opgeteld. Top 10 = ${fmtCup(topT.time)}. Niet gereden baan = straftijd.</p>
     <h3>Doelen</h3>
     <div class="ev-ms">${E.milestones.map(m => { const got = ev.claimed.includes(m.id); return `<div class="${got ? "got" : ""}"><b>${got ? "✓" : m.test === "rank" ? "🏆" : "🏁"}</b>${m.name}<small><span class="moer"></span>${m.coins}</small></div>`; }).join("")}<div><b>🥇</b>Top 10 eind<small><span class="moer"></span>${E.topBonus.coins}</small></div><div><b>🎨</b>Alle ${E.stages.length}<small>lak</small></div></div>
     <div class="btns" style="margin-top:10px"><button class="act test" id="evDay">TEST +1 dag</button><button class="act test" id="evEnd">TEST einde</button></div>`;
-  drawThumb($("evThumb"), { id: 0, equipped: ev.truck.equipped, setup: ev.truck.setup, skin: E.skin }, null, E.skin, "truck");
+  if ($("evThumb")) drawThumb($("evThumb"), car, null, E.skin);
   const again = () => renderEventSheet(body);
-  body.querySelectorAll("[data-evk]").forEach(b => b.onclick = () => { evSel = +b.dataset.evk; again(); });
-  $("evDrive").onclick = () => { const r = Logic.driveStage(ev, k, evNow()); if (!r) return again(); evLast = r; if (r.pb) { banner(ev.best.filter(t => t !== null).length === 1 && !r.before ? "Eerste etappe!" : "Record!", "good"); vibrate([20, 30, 40]); }
-    evClaim(); evPill(); again(); };
-  body.querySelectorAll("[data-evp]").forEach(b => b.onclick = () => { const pid = b.dataset.evp;
-    if (ev.parts.includes(pid)) { Logic.evEquip(ev, pid); saveGame(); return again(); }
-    if (ev.money < Logic.evPartPrice(ev, pid)) { banner(`Te weinig ${E.short}-geld`, "bad"); return; }
-    if (!armed(pid)) { evArmed = { id: pid, until: Date.now() + 3000 }; again(); setTimeout(() => { if (sheetKind === "event") again(); }, 3100); return; }
-    evArmed = { id: null, until: 0 }; if (Logic.evBuyPart(ev, pid)) { Logic.evEquip(ev, pid); saveGame(); banner("Gekocht!", "good"); } again(); });
-  $("evSetup").oninput = e => { Logic.evSetSetup(ev, +e.target.value); body.querySelector(".ev-setl b").textContent = "Vering " + ev.truck.setup.toFixed(2); };
-  $("evSetup").onchange = () => { saveGame(); drawThumb($("evThumb"), { id: 0, equipped: ev.truck.equipped, setup: ev.truck.setup, skin: E.skin }, null, E.skin, "truck"); };
-  body.querySelectorAll("[data-evu]").forEach(b => b.onclick = () => { if (Logic.evUp(ev, b.dataset.evu, evNow())) { saveGame(); again(); } });
-  $("evDay").onclick = () => { ev.start -= Logic.EV_DAY; evClaim(); evPill(); again(); };
+  $("evGo").onclick = () => { if (MAIN) leaveCup(); else enterCup(); };
+  $("evDay").onclick = () => { ev.start -= Logic.EV_DAY; evClaim(); evPill(); placeHotspots(); again(); };
   $("evEnd").onclick = () => { ev.start = evNow() - E.days * Logic.EV_DAY - 1000; evClaim(); evPill(); again(); };
 }
 // v32: jaargetijde + region. Few words: the season row, what it does (icons), two region buttons.
@@ -4729,8 +4798,9 @@ function renderTop(force) {
   const key = [state.discipline, Logic.division(state), state.prestige.reputation, Logic.repFree(state)].join("|");
   if (key === topKey && !force) return; topKey = key;
   const veteran = state.prestige.seasons > 0 || state.prestige.reputation > 0;
-  $("divChip").hidden = !veteran; $("repChip").hidden = !veteran;
-  $("discName").textContent = DATA.disciplines[state.discipline].name; $("divName").textContent = Logic.divisionName(state);
+  $("divChip").hidden = !veteran && !MAIN; $("repChip").hidden = !veteran || !!MAIN; if (MAIN) $("coinChip").hidden = true;
+  $("discName").textContent = DATA.disciplines[state.discipline].name;
+  $("divName").textContent = MAIN ? `Dag ${Logic.evDay(MAIN.event, evNow())} · P${Logic.evRank(MAIN.event, evNow())}` : Logic.divisionName(state); // v46
   $("repVal").textContent = "★ " + state.prestige.reputation; $("repLbl").textContent = "Reputatie"; // v21 (playtest: "8 vrij ★13" was unclear). Free stars show in Seizoen.
 }
 
@@ -4844,6 +4914,7 @@ function handleRace(e) {
   if (e.type === "race") finishRace(e, a);
 }
 function finishRace(e, a) {
+  if (e.cupPb) setTimeout(() => banner("Beste tijd! " + fmtCup(e.total), "good"), 900); // v46
   FX.cheer = 3; giKey = ""; bump("moneyChip");
   const big = e.place <= 3; SFX.engine(0); if (e.place === 1) SFX.win(); else SFX.finish();
   spawn(a.x, a.y, 0.5, big ? 60 : 15, { colors: CONFETTI, speed: 3, up: 4, life: 1.8, g: 5, kind: "confetti" });
@@ -5027,7 +5098,7 @@ function frame(ts) {
 document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { if (b.getAttribute("aria-pressed") === "true") return closeSheet(); const g = SHEET_GROUP[b.dataset.open], k = Object.keys(todoNow).find(x => SHEET_GROUP[x] === g); openSheet(k || b.dataset.open); }); // v23: open the tab with the dot
 $("coinChip").onclick = () => openSheet("shop");
 $("evPill").onclick = () => { evClaim(); openSheet("event"); }; // v30
-$("ysPill").onclick = () => openSheet("year"); // v32
+$("ysPill").onclick = () => MAIN ? leaveCup() : openSheet("year"); // v32, v46: in the cup it takes you home
 $("setPill").onclick = () => openSheet("settings"); // v36
 applySettings();
 document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("button")) SFX.tap(); }, true);
@@ -5036,7 +5107,7 @@ setInterval(() => { if (!SETTINGS.firstRace && state.cars.some(c => c.race && c.
 // v32: no region chosen yet: guess it from the time zone (southern cities), the player can change it in the jaargetijde sheet.
 if (!state.region) { let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
   state.region = /^(Australia|Pacific\/Auckland|Antarctica)|America\/(Sao_Paulo|Argentina|Santiago|Montevideo|Asuncion|La_Paz|Lima)|Africa\/(Johannesburg|Maputo|Harare|Windhoek|Gaborone|Lusaka)|Indian\/(Mauritius|Reunion)/.test(tz) ? "south" : "north"; }
-setInterval(() => { if (state.event && !state.event.over && (Logic.evEnded(state.event, Date.now()) || Logic.evData(state.event).milestones.some(m => !state.event.claimed.includes(m.id) && Logic.evMilestoneDone(state.event, m, Date.now())))) evClaim(); evPill(); }, 1000);
+setInterval(() => { const T = TOP(); if (T.event && !T.event.over && (Logic.evEnded(T.event, Date.now()) || Logic.evData(T.event).milestones.some(m => !T.event.claimed.includes(m.id) && Logic.evMilestoneDone(T.event, m, Date.now())))) evClaim(); evPill(); }, 1000);
 $("coinChip").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet("shop"); } };
 $("scrim").onclick = () => closeSheet(); $("sheetClose").onclick = () => closeSheet();
 $("brake").addEventListener("pointerdown", e => { e.preventDefault(); doBrake(); });
