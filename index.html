@@ -2746,7 +2746,7 @@ const C = {
   gravel: "#dcb877", kerbR: "#e5486b", kerbW: "#f4f4f4", cone: "#ff8a1f", drum: "#3c6fd8", leaf: "#2f9a48", leaf2: "#48b45a", trunk: "#7a5232",
   stand: "#cdd3dc", roof: "#ff6a2b", glass: "#9ad8ff", pot: "#c4683d", purple: "#9b59b6",
 };
-const GAME_VERSION = "v44"; // shown small in the garage corner. Bump on every build.
+const GAME_VERSION = "v45"; // shown small in the garage corner. Bump on every build.
 const VIEW = {
   buildingIcon: { bay2: "🚗", sim: "🎮", office: "📋", crew: "⏱️", store: "📦", bay3: "🚙", shopw: "🧱" }, // v22. v33: shopw
   groundColor: { tarmac: "#555b68", dirt: "#9c5a3c", cobble: "#8a8f99", ice: "#cfeefc", gravel: "#c49a5c", snow: "#e6edf6", sand: "#ecd59a", mud: "#6f4c2e", water: "#3c8cff" },
@@ -2829,6 +2829,14 @@ function behind(a, b) {
   if (b.z1 <= a.z0 + e) return false;
   return (a.x0 + a.x1 + a.y0 + a.y1) < (b.x0 + b.x1 + b.y0 + b.y1);
 }
+// v45: a group = several parts that are depth-sorted together against the rest, and among themselves when drawn.
+function groupOf(under, parts) { // under: drawn first (it lies under all parts, like the lift plate under the car)
+  parts = under.concat(parts);
+  const g = { group: under.concat(depthSort(parts.slice(under.length))), noShadow: true, x0: 1e9, y0: 1e9, z0: 1e9, x1: -1e9, y1: -1e9, z1: -1e9 };
+  for (const o of parts) { g.x0 = Math.min(g.x0, o.x0); g.y0 = Math.min(g.y0, o.y0); g.z0 = Math.min(g.z0, o.z0); g.x1 = Math.max(g.x1, o.x1); g.y1 = Math.max(g.y1, o.y1); g.z1 = Math.max(g.z1, o.z1); }
+  return g;
+}
+const ungroup = list => list.flatMap(o => o.group || [o]);
 function depthSort(list) {
   const n = list.length, before = list.map(() => []);
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
@@ -3034,18 +3042,22 @@ function garageScene() {
   for (let ci = 1; ci < state.cars.length; ci++) for (const p of g.bayProps) list.push(...lifted(prop({ ...p, x: p.dx + g.bayW * ci }), buildDrop(ci === 1 ? "bay2" : "bay3")));
   for (const id of DATA.roomOrder) { const lvl = Logic.roomLevel(state, id); if (lvl) list.push(...lifted(roomProp(id, lvl), buildDrop("room:" + id))); }
   for (const [id, pos] of Object.entries(g.buildings)) if (Logic.hasBuilding(state, id) || (id === "crew" && Logic.rndLevel(state, "pit") > 0)) list.push(...lifted(buildingProp(id, pos.x, pos.y), buildDrop(id))); // v33: the pit corner comes with R&D Pitcrew
+  const nFixed = list.length; // v45: everything above this index stands still (walls, furniture)
   // lifts + cars
   state.cars.forEach((car, ci) => {
     const L = liftOf(ci), lh = GS.liftH + (ci === sel ? GS.liftKick : 0), dz = buildDrop(ci === 1 ? "bay2" : ci === 2 ? "bay3" : "-");
     const lift = [box(L.x - 0.15, L.y - 0.1, 0, 0.18, 0.18, 1.7, C.red), box(L.x - 0.15, L.y + 1.4, 0, 0.18, 0.18, 1.7, C.red),
-                  box(L.x - 0.15, L.y - 0.1, 1.7, 0.18, 1.68, 0.12, C.red), box(L.x, L.y + 0.1, lh - 0.08, 2.1, 1.2, 0.08, C.metal)];
+                  box(L.x - 0.15, L.y - 0.1, 1.7, 0.18, 1.68, 0.12, C.red)], plate = box(L.x, L.y + 0.1, lh - 0.08, 2.1, 1.2, 0.08, C.metal);
     list.push(...lifted(lift, dz));
     const pos = gsCar(ci).pos;
-    if (pos) list.push(...lifted(carParts(pos.x, pos.y, pos.z, pos.ang, carColor(car), 1.1, carLook(car)), dz));
+    const carL = pos ? lifted(carParts(pos.x, pos.y, pos.z, pos.ang, carColor(car), 1.1, carLook(car)), dz) : [];
+    // v45: a car on its lift plate is sorted as ONE block. Sorted part by part, the big plate sometimes ended up drawn over the car (Colt 2026-12-21)
+    if (pos && Math.abs(pos.z - lh) < 0.01) list.push(groupOf(lifted([plate], dz), carL)); else list.push(...lifted([plate], dz), ...carL);
   });
+  setCrewObstacles(list.slice(0, nFixed).concat(state.cars.map((c, ci) => { const L = liftOf(ci); return { x0: L.x - 0.15, y0: L.y - 0.3, x1: L.x + 2.1, y1: L.y + 1.65, z0: 0 }; }))); // v45: the whole lift bay counts as blocked
   const mt = GS.t, walkF = (Math.sin(mt * 0.35) + 1) / 2;
   (GS.crew || []).slice(0, Logic.place(state).staff).forEach((m, i) => { const pl = CREW_PLAN[i];
-    list.push(...person(m.x, m.y, pl.shirt === "team" ? C.team : C.white, mt + i, m.walking, { wrench: pl.wrench && (m.work || GS.busy > 0), cap: pl.cap ? C[pl.cap] : undefined })); });
+    list.push(groupOf([], person(m.x, m.y, pl.shirt === "team" ? C.team : C.white, mt + i, m.walking, { wrench: pl.wrench && (m.work || GS.busy > 0), cap: pl.cap ? C[pl.cap] : undefined }))); }); // v45: one block per person, so a head is never drawn over a shelf the legs are behind
   for (let ci = 1; ci < state.cars.length; ci++) list.push(...person(4.95 + g.bayW * ci, 3.55, C.white, mt + 1.5 * ci, false, { wrench: true }));
   return { list, flats };
 }
@@ -3228,17 +3240,50 @@ function crewSpot(name, i) {
   const L = liftOf(0), home = Logic.carHome(state.cars[0]);
   if (name === "car" || name === "carB") {
     if (!home) return VIEW.garage.crewSpots[i % 2 ? "tv2" : "tv"]; // car away: watch it on the tv
-    return name === "car" ? { x: L.x + 0.9, y: L.y + 1.55 } : { x: L.x + 2.35, y: L.y + 0.55 };
+    return name === "car" ? { x: L.x + 0.9, y: L.y + 1.85 } : { x: L.x + 2.35, y: L.y + 0.55 }; // v45: "car" was inside the car's footprint, so the person and the car were drawn through each other
   }
   return VIEW.garage.crewSpots[name];
+}
+// v45: crew walk around furniture. A coarse grid over the floor (cells of 0.25) marks where something stands;
+// each walk is a breadth-first search on that grid. They used to walk in straight L-shapes, right through desks and the lift.
+// Godot: NavigationRegion3D + NavigationAgent3D do this.
+const CREW_CELL = 0.25;
+let crewGrid = null;
+function setCrewObstacles(objs) {
+  const NX = garageSizeX(), NY = VIEW.garage.sizeY, key = NX + "|" + objs.length + "|" + state.cars.length;
+  if (crewGrid && crewGrid.key === key) return;
+  const w = Math.floor(NX / CREW_CELL), h = Math.floor(NY / CREW_CELL), block = new Uint8Array(w * h), pad = 0.18; // pad: a bit of room around furniture, so nobody squeezes into a gap
+  for (const o of objs) {
+    if (o.z0 > 1.2 || o.x1 <= 0 || o.y1 <= 0 || o.x0 >= NX || o.y0 >= NY) continue; // wall decoration and things outside the room
+    for (let gx = Math.max(0, Math.floor((o.x0 - pad - 0.24) / CREW_CELL)); gx <= Math.min(w - 1, Math.floor((o.x1 + pad) / CREW_CELL)); gx++)
+      for (let gy = Math.max(0, Math.floor((o.y0 - pad - 0.16) / CREW_CELL)); gy <= Math.min(h - 1, Math.floor((o.y1 + pad) / CREW_CELL)); gy++) block[gy * w + gx] = 1;
+  }
+  crewGrid = { key, w, h, block };
+}
+function crewPath(from, to) { // list of waypoints from -> to around the blocked cells; [] = go straight
+  const G = crewGrid; if (!G) return [];
+  const cell = p => [Math.max(0, Math.min(G.w - 1, Math.floor(p.x / CREW_CELL))), Math.max(0, Math.min(G.h - 1, Math.floor(p.y / CREW_CELL)))];
+  const [sx, sy] = cell(from), [tx, ty] = cell(to), prev = new Int32Array(G.w * G.h).fill(-1), start = sy * G.w + sx, q = [start];
+  prev[start] = start; let best = start, bestD = 1e9;
+  for (let qi = 0; qi < q.length; qi++) { const c = q[qi], cx = c % G.w, cy = (c - cx) / G.w, d = Math.abs(cx - tx) + Math.abs(cy - ty);
+    if (d < bestD) { bestD = d; best = c; } if (d === 0) break; // a target inside furniture: stop at the nearest free cell
+    for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) { if (nx < 0 || ny < 0 || nx >= G.w || ny >= G.h) continue;
+      const n = ny * G.w + nx; if (prev[n] !== -1 || G.block[n]) continue; prev[n] = c; q.push(n); } }
+  const pts = []; for (let c = best; c !== start; c = prev[c]) { const cx = c % G.w; pts.push({ x: (cx + 0.5) * CREW_CELL - 0.12, y: ((c - cx) / G.w + 0.5) * CREW_CELL - 0.08 }); }
+  pts.reverse(); if (bestD === 0 && pts.length) pts[pts.length - 1] = { x: to.x, y: to.y }; // last step: the exact spot
+  return pts;
 }
 function updateCrew(dt) {
   if (!GS.crew) GS.crew = CREW_PLAN.map((c, i) => { const p = crewSpot(c.route[0], i); return { x: p.x, y: p.y, step: 0, wait: 1 + i, walking: false, work: false }; });
   GS.crew.forEach((m, i) => {
     const plan = CREW_PLAN[i], rush = GS.busy > 0 && plan.wrench;
     const target = crewSpot(rush ? "car" : plan.route[m.step], i);
-    const dx = target.x - m.x, dy = target.y - m.y, d = Math.abs(dx) + Math.abs(dy), speed = rush ? 2.4 : 1.1;
-    if (d > 0.04) { // walk in L-shapes: first along x, then along y (keeps them in the aisles)
+    const tk = target.x.toFixed(2) + "," + target.y.toFixed(2);
+    if (m.tk !== tk) { m.tk = tk; m.path = crewPath(m, target); } // v45: new target -> plan a way around the furniture
+    const way = m.path && m.path.length ? m.path[0] : target;
+    const dx = way.x - m.x, dy = way.y - m.y, d = Math.abs(dx) + Math.abs(dy), speed = rush ? 2.4 : 1.1;
+    if (d <= 0.04 && m.path && m.path.length) { m.path.shift(); return; }
+    if (d > 0.04) { // between waypoints: first along x, then along y
       m.walking = true; m.work = false;
       if (Math.abs(dx) > 0.02) m.x += Math.sign(dx) * Math.min(Math.abs(dx), speed * dt); else m.y += Math.sign(dy) * Math.min(Math.abs(dy), speed * dt);
     } else {
@@ -3499,7 +3544,7 @@ function drawWorld(dt) {
     const key = "g" + ISO.hw + DPR + "|" + state.cars.length + "|" + sel + "|" + state.look.wall + state.look.floor + "|" + ENV + "|" + Logic.yearSeason(state);
     if (!flatCache || flatCache.key !== key) flatCache = buildFlatCache(flats, key);
     drawFlat(flatCache);
-    drawShadows(list);
+    drawShadows(ungroup(list));
     const g = VIEW.garage;
     for (const lp of themeLamps()) lightPool(lp.x + 0.2, lp.y + 0.2, 1.3, "255,232,180", ENV === "barn" ? 0.38 : 0.28);
     for (let i = 1; i < state.cars.length; i++) lightPool(3.8 + g.bayW * i, 3.8, 1.3, "255,232,180", 0.28);
@@ -3515,7 +3560,7 @@ function drawWorld(dt) {
       ctx.globalCompositeOperation = "lighter";
       flat([[D.x0, 0], [D.x1, 0], [D.x1 + 0.6, 2.4 * gc.door + 0.4], [D.x0 + 0.6, 2.4 * gc.door + 0.4]], 0.002, `rgba(255,244,214,${gc.door * 0.35})`);
       ctx.globalCompositeOperation = "source-over"; } });
-    for (const o of depthSort(list)) drawPrism(o);
+    for (const o of depthSort(list)) { if (o.group) o.group.forEach(drawPrism); else drawPrism(o); }
     for (const lp of themeLamps()) lightCone(lp.x, lp.y, 2.4, 0.9, 0.09);
     if (todoSpot && SCREEN === "garage") { // a breathing halo over the object itself, drawn as added light (v44: softer, it washed the object out)
       const h = VIEW.garage.hotspots[todoSpot], k = (Math.sin(GS.t * 3) + 1) / 2, [hx, hy] = P(h.x + 0.2, h.y + 0.2, Math.max(0.6, h.z - 0.9)), r = ISO.hw * 1.5;
