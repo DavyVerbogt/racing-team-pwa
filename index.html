@@ -2746,7 +2746,7 @@ const C = {
   gravel: "#dcb877", kerbR: "#e5486b", kerbW: "#f4f4f4", cone: "#ff8a1f", drum: "#3c6fd8", leaf: "#2f9a48", leaf2: "#48b45a", trunk: "#7a5232",
   stand: "#cdd3dc", roof: "#ff6a2b", glass: "#9ad8ff", pot: "#c4683d", purple: "#9b59b6",
 };
-const GAME_VERSION = "v43"; // shown small in the garage corner. Bump on every build.
+const GAME_VERSION = "v44"; // shown small in the garage corner. Bump on every build.
 const VIEW = {
   buildingIcon: { bay2: "🚗", sim: "🎮", office: "📋", crew: "⏱️", store: "📦", bay3: "🚙", shopw: "🧱" }, // v22. v33: shopw
   groundColor: { tarmac: "#555b68", dirt: "#9c5a3c", cobble: "#8a8f99", ice: "#cfeefc", gravel: "#c49a5c", snow: "#e6edf6", sand: "#ecd59a", mud: "#6f4c2e", water: "#3c8cff" },
@@ -3005,7 +3005,7 @@ function garageScene() {
     const D = doorOf(ci), gc = gsCar(ci);
     list.push(box(wx, -0.25, 0, D.x0 - wx, 0.25, WH, C.wall));
     list.push(box(D.x0, -0.25, D.h, D.x1 - D.x0, 0.25, WH - D.h, C.wall));
-    list.push(box(D.x0, -0.42, 0, D.x1 - D.x0, 0.06, 0.25, C.asphalt, { ao: false, noShadow: true }));
+    flats.push({ pts: [[D.x0, -0.42], [D.x1, -0.42], [D.x1, -0.36], [D.x0, -0.36]], color: C.asphalt }); // v44: the sill lies flat on the ground. As a 0.25 high box it cut through the car driving out (Colt 2026-12-21)
     const bottom = D.h * gc.door;
     if (gc.door < 0.99) list.push(box(D.x0, -0.06, bottom, D.x1 - D.x0, 0.06, D.h - bottom, C.door, { noShadow: true,
       decoSide: (sp, nx, ny) => { if (ny < 0.5) return; ctx.strokeStyle = shade(C.door, -0.2); ctx.lineWidth = 1;
@@ -3507,6 +3507,9 @@ function drawWorld(dt) {
     if (todoSpot && SCREEN === "garage") { const h = VIEW.garage.hotspots[todoSpot]; // "you can do something here": a soft orange glow that breathes
       const a = 0.32 + Math.sin(GS.t * 3) * 0.14; lightPool(h.x + 0.3, h.y + 0.3, 1.1, "255,130,50", a);
       if (!reduceMotion && Math.random() < dt * 2.5) spawn(h.x + 0.3, h.y + 0.3, h.z - 0.5, 1, { colors: [C.gold, C.team], speed: 0.4, up: 0.9, life: 0.8, kind: "star" }); }
+    if (todoSpot && SCREEN === "garage") { // v44: the "do something here" ring lies on the floor in front of the object, under the furniture
+      const h = VIEW.garage.hotspots[todoSpot], k = (Math.sin(GS.t * 3) + 1) / 2, f = todoFloor(h), [fx, fy] = P(f.x, f.y, 0.01), rr = ISO.hw * (0.75 + k * 0.15);
+      ctx.strokeStyle = `rgba(255,106,43,${0.85 - k * 0.35})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(fx, fy, rr, rr / 2, 0, 0, 7); ctx.stroke(); }
     if (awayCars().length) lightPool(3.15, 0.5, 0.6, "120,200,255", 0.16 + Math.sin(GS.t * 3) * 0.03);
     state.cars.forEach((c, i) => { const gc = gsCar(i), D = doorOf(i); if (gc.door > 0.05) {
       ctx.globalCompositeOperation = "lighter";
@@ -3514,13 +3517,12 @@ function drawWorld(dt) {
       ctx.globalCompositeOperation = "source-over"; } });
     for (const o of depthSort(list)) drawPrism(o);
     for (const lp of themeLamps()) lightCone(lp.x, lp.y, 2.4, 0.9, 0.09);
-    if (todoSpot && SCREEN === "garage") { // a breathing halo over the object itself, drawn as added light
-      const h = VIEW.garage.hotspots[todoSpot], k = (Math.sin(GS.t * 3) + 1) / 2, [hx, hy] = P(h.x + 0.2, h.y + 0.2, Math.max(0.6, h.z - 0.9)), r = ISO.hw * 1.8;
-      const gr = ctx.createRadialGradient(hx, hy, 0, hx, hy, r); gr.addColorStop(0, `rgba(255,170,90,${0.45 + k * 0.3})`); gr.addColorStop(1, "rgba(255,150,70,0)");
-      ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(hx, hy, r, 0, 7); ctx.fill(); ctx.globalCompositeOperation = "source-over";
-      const [fx, fy] = P(h.x + 0.2, h.y + 0.2, 0), rr = ISO.hw * (1.1 + k * 0.25); // a ring on the floor around the object
-      ctx.strokeStyle = `rgba(255,106,43,${0.9 - k * 0.5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(fx, fy, rr, rr / 2, 0, 0, 7); ctx.stroke(); }
+    if (todoSpot && SCREEN === "garage") { // a breathing halo over the object itself, drawn as added light (v44: softer, it washed the object out)
+      const h = VIEW.garage.hotspots[todoSpot], k = (Math.sin(GS.t * 3) + 1) / 2, [hx, hy] = P(h.x + 0.2, h.y + 0.2, Math.max(0.6, h.z - 0.9)), r = ISO.hw * 1.5;
+      const gr = ctx.createRadialGradient(hx, hy, 0, hx, hy, r); gr.addColorStop(0, `rgba(255,170,90,${0.25 + k * 0.2})`); gr.addColorStop(1, "rgba(255,150,70,0)");
+      ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(hx, hy, r, 0, 7); ctx.fill(); ctx.globalCompositeOperation = "source-over"; }
     drawParticles(dt);
+    if (todoSpot && SCREEN === "garage") drawTodoBubble(VIEW.garage.hotspots[todoSpot], todoNow[todoSpot]);
   } else {
     const RSt = raceStatic(RS.car.trackId), key = "r" + RS.car.trackId + ISO.hw + DPR;
     if (!flatCache || flatCache.key !== key) flatCache = buildFlatCache(RSt.flats, key);
@@ -3680,6 +3682,22 @@ const SFX = (() => {
 function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* not allowed here */ } }
 function bump(id) { if (id === "moneyChip" || id === "coinChip") SFX.coin(); const el = $(id); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
 
+// v44: where the todo ring lies: on the floor in front of the object, never inside a wall (walls are x = 0 and y = 0)
+function todoFloor(h) { return { x: Math.max(0.75, h.x + 0.2), y: Math.max(0.75, h.y + 0.2) }; }
+// v44: a small white bubble with an icon above the glowing object, so the glow says what it is for (pictures over text, Colt)
+const TODO_ICON = { "Promoveer!": "🏆", "Grand Prix!": "🏁", "Team-boom": "🌳", "Sponsor tekenen": "🤝", "Nieuw part": "🛒", "Sneller part": "⚡", "Upgraden": "⬆️", "Inrichting": "🛋️" };
+function drawTodoBubble(h, label) {
+  ctx.save(); // text settings must not leak into the rest of the scene (signs use the defaults)
+  const icon = TODO_ICON[label] || "❗", bob = reduceMotion ? 0 : Math.sin(GS.t * 3) * 3;
+  const [x, y0] = P(h.x + 0.2, h.y + 0.2, h.z + 0.55), y = y0 + bob, r = 15;
+  ctx.fillStyle = "rgba(20,25,40,.18)"; ctx.beginPath(); ctx.ellipse(x, y + r + 3, r * 0.7, 3, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#ff6a2b"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 5, y + r - 1); ctx.lineTo(x, y + r + 6); ctx.lineTo(x + 5, y + r - 1); ctx.closePath(); ctx.fillStyle = "#ff6a2b"; ctx.fill();
+  ctx.font = "16px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(icon, x, y + 1);
+  ctx.restore();
+}
 // ---- hotspots and dragging ----
 let hotEls = [];
 function placeHotspots() {
