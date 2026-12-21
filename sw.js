@@ -1,7 +1,7 @@
 // Service worker: makes the game work offline and installable.
 // Strategy: the game page is "network first" (you always get the newest version when online,
 // the cached copy when offline). Fonts and icons are "cache first" (they never change).
-const CACHE = "racing-team-v1"; // bump to drop old caches
+const CACHE = "racing-team-v2"; // bump to drop old caches
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", e => {
