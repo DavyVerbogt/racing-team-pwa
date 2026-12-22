@@ -1,6 +1,6 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Racing Team</title>
-<meta name="claude:search" content="Mobiel racing team-spel in een isometrische garage: auto rijdt rondjes, je koopt parts en upgrades en stemt ze af op ondergronden. Per seizoen win je elke baan en daarna een Grand Prix van drie races met punten; topprijzen per baan vullen een prijzenkast. Met een tweede auto stuur je er één 6 uur op endurance voor moeren, te besteden aan body-modellen, lak en gemak in een winkel. Na kart en off-road kies je een tak: rally (etappes tegen de klok) of touring (duels met schade); de andere tak koop je met reputatie, en F1 met kwalificatie komt na beide. Incremental racing sim met actief en passief racen. Reputatie (★) besteed je in een Team-boom: een wegenkaart met een weg voor garage, motor, banden en team, plus een eigen weg per discipline die opengaat als je daar komt; gouden mijlpalen geven nieuwe dingen om te doen (launch control, bandenkeuze, teamorders, dubbele boost, turbo-ronde) en na elke koop zie je je rondetijd en plek verbeteren. Ook besteed je ★ aan coureurs met een specialiteit. In de Werkplaats stel je parts bij met tuning-blokjes: altijd iets beter en iets slechter. Het weer en de garage volgen het echte jaargetijde (kies noord of zuid), en rond Kerst is er een korte Kerst-cup. Cups (Kerst-cup, Dakar) speel je in een eigen kleine garage met een eigen auto en geld: echte races op het gewone racescherm, elke dag een nieuwe baan en een hoger max-level, en je snelste race per baan telt in een klassement van 100 teams. Met instellingen (geluid, save kopiëren, opnieuw beginnen) en een korte uitleg voor nieuwe spelers.">
+<meta name="claude:search" content="Mobiel racing team-spel in een isometrische garage: auto rijdt rondjes, je koopt parts en upgrades en stemt ze af op ondergronden. Per seizoen win je elke baan en daarna een Grand Prix van drie races met punten; topprijzen per baan vullen een prijzenkast. Met een tweede auto stuur je er één 6 uur op endurance voor moeren, te besteden aan body-modellen, lak en gemak in een winkel. Na kart en off-road kies je een tak: rally (etappes tegen de klok) of touring (duels met schade); de andere tak koop je met reputatie, en F1 met kwalificatie komt na beide. Incremental racing sim met actief en passief racen. Reputatie (★) besteed je in een Team-boom: een wegenkaart met een weg voor garage, motor, banden en team, plus een eigen weg per discipline die opengaat als je daar komt; gouden mijlpalen geven nieuwe dingen om te doen (launch control, bandenkeuze, teamorders, dubbele boost, turbo-ronde) en na elke koop zie je je rondetijd en plek verbeteren. Ook besteed je ★ aan coureurs met een specialiteit. In de Werkplaats stel je parts bij met tuning-blokjes: altijd iets beter en iets slechter. Het weer en de garage volgen het echte jaargetijde (kies noord of zuid), en rond Kerst is er een korte Kerst-cup. Cups (Kerst-cup, Dakar) speel je in een eigen kleine garage met een eigen auto en geld: echte races op het gewone racescherm (Dakar als rit van A naar B, de Kerst-cup in rondjes), elke dag een nieuwe baan en een hoger max-level, en je snelste race per baan telt in een klassement van 100 teams. Met instellingen (geluid, save kopiëren, opnieuw beginnen) en een korte uitleg voor nieuwe spelers.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -771,7 +771,7 @@ const DATA = {
         { name: "Bergpas",      mix: [["tarmac", 50], ["gravel", 30], ["dirt", 20]] },
         { name: "Finale",       mix: [["sand", 35], ["gravel", 20], ["dirt", 15], ["mud", 15], ["tarmac", 15]] },
       ],
-      stageLength: 300,
+      stageLength: 900, // v47: one run from A to B = about three laps of a loop
       milestones: [
         { id: "m1", name: "Eerste etappe",  test: "stages", n: 1, coins: 25, cash: 1 },
         { id: "m2", name: "4 etappes",       test: "stages", n: 4, coins: 25, cash: 1 },
@@ -843,7 +843,17 @@ const DATA = {
   // playing all day does not run away with the cup (sim without it: level 20 and P1 everywhere). The ghost board is rated
   // against the best parts at the cap of that day x pace (pace < 1: an active driver who brakes well). All PLACEHOLDER.
   cups: {
-    dakar:   { place: "cupsand",  layouts: ["t1", "r1", "t2", "r2", "t3", "r3", "g1"], laps: 3, prize: [30, 45, 65, 90, 120, 160, 220], startMoney: 40, fieldLevel: [1, 2, 3, 5, 6, 7, 8], capPerDay: 2, pace: 0.9 },
+    // v47: Dakar stages run from A to B (point to point): one long run on an open route, no laps, no pit stop.
+    // worth 3: one run pays like three laps, and each corner weighs a third (else braking would count three times as much).
+    // routes: open layouts on the 14x14 field; corners are found from the bends (Logic.autoCorners).
+    dakar:   { place: "cupsand",  open: true, laps: 1, worth: 3, routes: [
+               [[1.8, 2.6], [5.2, 3.2], [8.5, 2.2], [12, 2.8], [12.2, 5.2], [8.9, 4.8], [5.8, 6], [2.4, 5.6], [1.8, 8.4], [5.1, 9], [8.4, 8], [11.8, 8.6], [12.2, 11.4], [8.9, 11], [5.8, 12.2], [2.4, 11.8]],
+               [[2.6, 2], [2.1, 5.3], [3.3, 8.6], [2.8, 12], [5.4, 12.2], [6, 9], [5, 5.7], [5.6, 2.4], [8.4, 2], [7.9, 5.2], [9.1, 8.5], [8.6, 11.8], [11.4, 12.2], [12.1, 9], [11.1, 5.7], [11.8, 2.4]],
+               [[1.6, 2], [6.4, 2.4], [3, 5.6], [8.6, 5.4], [5.4, 8.8], [11, 8.4], [8.2, 12], [12.4, 12.2]],
+               [[2, 12.4], [5.3, 12.8], [8.4, 11.6], [11.8, 12], [12.2, 9.4], [9.2, 8.8], [6.1, 9.8], [3, 9.2], [2.2, 6.5], [5.3, 7], [8.4, 5.9], [11.6, 6.4], [12, 3.6], [9.2, 3], [6.4, 4], [3.6, 3.4], [2, 2]],
+               [[1.8, 7.6], [2.7, 5.2], [2.6, 2.6], [4.8, 1.9], [7, 2.2], [9.6, 4.6], [7, 7.4], [9.2, 10.4], [12.4, 11.6], [13, 8.5], [11.8, 5.4], [12.4, 2.2]],
+               [[1.8, 2.2], [5.2, 2.8], [8.7, 1.7], [12.2, 2.2], [11.6, 5.4], [12.6, 8.7], [12, 12], [8.7, 11.5], [5.4, 12.7], [2, 12.2], [2.7, 8.7], [2.4, 5.2], [5.8, 4.7], [9.2, 5.2], [9.4, 8.8], [5.6, 8.6]],
+               [[1.6, 12.4], [2.5, 9.1], [1.7, 5.6], [2.6, 2.2], [6.6, 2.6], [6.4, 6.4], [4.4, 9.4], [7.4, 12.2], [10.4, 9.8], [9.2, 6], [10.2, 2.2], [12.6, 4.4], [12, 7], [13.2, 9.7], [12.6, 12.4]] ], prize: [30, 45, 65, 90, 120, 160, 220], startMoney: 40, fieldLevel: [1, 2, 3, 5, 6, 7, 8], capPerDay: 2, pace: 0.9 },
     kerst:   { place: "cupsnow",  layouts: ["r3", "t2", "c2", "r1", "g2"], laps: 3, prize: [40, 65, 100, 150, 220], startMoney: 40, fieldLevel: [1, 3, 5, 7, 8], capPerDay: 3, pace: 0.9 },
     kerst_s: { place: "cupbeach", layouts: ["c1", "t1", "r2", "t3", "g3"], laps: 3, prize: [40, 65, 100, 150, 220], startMoney: 40, fieldLevel: [1, 3, 5, 7, 8], capPerDay: 3, pace: 0.9 },
   },
@@ -1411,8 +1421,18 @@ const DATA = {
 
 // Track geometry: Chaikin-smoothed closed path, measured by length. In Godot: Curve2D/Path3D with baked points.
 const TrackGeo = {
-  build(points, iterations = 4) {
+  build(points, iterations = 4, open = false) {
     let pts = points.map(p => p.slice());
+    if (open) { // v47: point-to-point route. Smooth it but keep both ends where they are.
+      for (let k = 0; k < iterations; k++) {
+        const out = [pts[0]];
+        for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; out.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); }
+        out.push(pts[pts.length - 1]); pts = out;
+      }
+      const cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      return { pts, cum, len: cum[cum.length - 1], open: true };
+    }
     for (let k = 0; k < iterations; k++) {
       const out = [];
       for (let i = 0; i < pts.length; i++) {
@@ -1431,9 +1451,9 @@ const TrackGeo = {
   },
   // Point and heading at lap-distance fraction f (like PathFollow3D.progress_ratio).
   at(geo, f) {
-    f = ((f % 1) + 1) % 1;
+    f = geo.open ? Math.max(0, Math.min(1, f)) : ((f % 1) + 1) % 1; // v47: an open route stops at its finish
     const s = f * geo.len, { pts, cum } = geo;
-    let lo = 0, hi = pts.length - 1;
+    let lo = 0, hi = pts.length - (geo.open ? 2 : 1);
     while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cum[m] <= s) lo = m; else hi = m - 1; }
     const a = pts[lo], b = pts[(lo + 1) % pts.length], t = (s - cum[lo]) / ((cum[lo + 1] - cum[lo]) || 1);
     return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, ang: Math.atan2(b[1] - a[1], b[0] - a[0]), i: lo };
@@ -1457,12 +1477,26 @@ const Logic = {
       pt[k][g] = like.length ? Math.round(like.reduce((a, l) => a + (pt[k][l] !== undefined ? pt[k][l] : 1), 0) / like.length * 100) / 100 : 1;
     }
     for (const [id, t] of Object.entries(DATA.tracks)) {
-      const g = TrackGeo.build(t.layout.points);
+      const g = TrackGeo.build(t.layout.points, 4, !!t.layout.open);
       Logic.geo[id] = g;
+      if (t.layout.corners === "auto") t.layout.corners = Logic.autoCorners(t.layout.points);
       t.corners = t.layout.corners.map(c => ({ at: TrackGeo.nearestFrac(g, t.layout.points[c.v]), severity: c.severity })).sort((a, b) => a.at - b.at);
     }
     Logic.calibrateCups();
   },
+  // v47: corners of an open route from its bends: a bend over 25 degrees is a corner, sharper = more severe.
+  autoCorners(points) {
+    const out = [];
+    for (let i = 1; i < points.length - 1; i++) {
+      const [a, b, c] = [points[i - 1], points[i], points[i + 1]];
+      let d = Math.abs(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]));
+      if (d > Math.PI) d = 2 * Math.PI - d;
+      const deg = d * 180 / Math.PI;
+      if (deg > 25) out.push({ v: i, severity: Math.round(Math.min(1, Math.max(0.3, deg / 140)) * 100) / 100 });
+    }
+    return out;
+  },
+  isOpen(trackId) { return !!DATA.tracks[trackId].layout.open; },
   // Which ground lies at lap-distance fraction f.
   groundAt(trackId, f) {
     const segs = DATA.tracks[trackId].segments, total = segs.reduce((a, s) => a + s.length, 0);
@@ -2015,7 +2049,7 @@ const Logic = {
     const track = DATA.tracks[trackId], total = track.segments.reduce((a, s) => a + s.length, 0);
     const tid = tireId || car.equipped.tires, gw = DATA.parts[tid].groundWear || {}; // v29: groundWear = this tyre wears less (or more) on a ground
     const groundMix = track.segments.reduce((a, s) => a + s.length * DATA.grounds[s.ground].wearMult * (gw[s.ground] || 1), 0) / total;
-    return DATA.parts[tid].wear * (1 + Logic.tuneStat(state, tid, "wear")) * groundMix * Logic.conditionWear(tid, ctx.conditionId) * DATA.modes[ctx.mode].wearMult * (ctx.boost ? DATA.balance.boostWearMult : 1)
+    return (track.worth || 1) * DATA.parts[tid].wear * (1 + Logic.tuneStat(state, tid, "wear")) * groundMix * Logic.conditionWear(tid, ctx.conditionId) * DATA.modes[ctx.mode].wearMult * (ctx.boost ? DATA.balance.boostWearMult : 1)
          * (1 - Logic.roomEffect(state, "wear")) * Math.max(0.3, 1 - Logic.rndEffect(state, "wear")) * Logic.compound(state, car).wear; // v25 R&D, v39 compound
   },
   lapReward(state, trackId, lapSeconds) {
@@ -2080,14 +2114,14 @@ const Logic = {
   // ---------- Rivals on track (ghosts at constant pace) ----------
   // v24: grid = your start slot (1 = pole). Without qualifying you start last (fieldSize + 1).
   // Rivals keep their order; the ones behind you on the grid move one slot back.
-  gridOffset(slot) { return DATA.balance.gridGap * (Logic.fieldSize() + 1 - slot); },
+  gridOffset(slot, trackId) { return DATA.balance.gridGap * (trackId && Logic.isOpen(trackId) ? 0.35 : 1) * (Logic.fieldSize() + 1 - slot); }, // v47: shorter gaps on a single A-to-B run
   rivalProgress(state, trackId, i, elapsed, gp, grid = Logic.fieldSize() + 1) {
-    const laps = DATA.tracks[trackId].race.laps, g = Logic.gridOffset(i + 1 < grid ? i + 1 : i + 2);
+    const laps = DATA.tracks[trackId].race.laps, g = Logic.gridOffset(i + 1 < grid ? i + 1 : i + 2, trackId);
     return Math.min(laps, g + (laps - g) * elapsed / Logic.rivalTimes(state, trackId, gp)[i]);
   },
   // Your own progress in laps, with your grid head start (the race itself is still full laps, decided on time).
   myProgress(car, done = car.race.lapsDone + car.lapProgress) {
-    const laps = DATA.tracks[car.trackId].race.laps, g = Logic.gridOffset(car.race.grid || Logic.fieldSize() + 1);
+    const laps = DATA.tracks[car.trackId].race.laps, g = Logic.gridOffset(car.race.grid || Logic.fieldSize() + 1, car.trackId);
     return g + done * (laps - g) / laps;
   },
   // v24 F1: qualifying = your clean one-lap pace against the field decides your start slot.
@@ -2158,7 +2192,7 @@ const Logic = {
   },
   _resolveCorner(state, car, index, band) {
     const r = car.race, b = DATA.balance, lt = Logic.lapTime(state, car, car.trackId, Logic.raceCtx(state, car));
-    const delta = b.cornerDelta[band] * DATA.tracks[car.trackId].corners[index].severity * lt;
+    const delta = b.cornerDelta[band] * DATA.tracks[car.trackId].corners[index].severity * lt / (DATA.tracks[car.trackId].worth || 1); // v47 worth
     r.elapsed += delta; car.lapElapsed += delta;
     if (band === "perfect") { if (Logic.has(state, "boost")) r.slip = Math.min(Logic.slipMax(state), r.slip + b.perfectSlip); if (!r.passive) Logic.sponsorProgress(state, "perfectCorners"); }
     if (band === "late" && Logic.has(state, "wear")) r.tireCondition = Math.max(0, r.tireCondition - b.lateWear);
@@ -2479,10 +2513,11 @@ const Logic = {
       const Cf = DATA.cups[id], order = E.stages.map((_, k) => Logic.cupTrack(id, k));
       if (DATA.disciplines[Logic.cupDisc(id)]) continue;
       DATA.disciplines[Logic.cupDisc(id)] = { name: E.name, available: false, cup: id, trackOrder: order, divisions: null, next: [],
-        mechanics: { brake: true, draft: true, boost: true, modes: true, wear: true, pit: true, weather: false, setup: true },
+        mechanics: { brake: true, draft: true, boost: true, modes: true, wear: true, pit: !Cf.open, weather: false, setup: true }, // v47: no pit stop on a single run
         slots: ["engine", "tires", "aero"], startParts: E.startParts, perk: { stat: "none", perDivision: 0 }, gpName: E.name };
-      E.stages.forEach((st, k) => { const base = DATA.tracks[Cf.layouts[k]];
-        DATA.tracks[order[k]] = { name: st.name, refTime: base.refTime, rewardMult: 1 + k * 0.25, cup: id, layout: base.layout,
+      E.stages.forEach((st, k) => { const base = Cf.open ? DATA.tracks.t1 : DATA.tracks[Cf.layouts[k]];
+        const layout = Cf.open ? { points: Cf.routes[k], corners: "auto", open: true } : base.layout; // v47
+        DATA.tracks[order[k]] = { name: st.name, refTime: base.refTime, rewardMult: (1 + k * 0.25) * (Cf.worth || 1), worth: Cf.worth || 1, cup: id, layout,
           segments: Logic.evSegments(id, k).map(x => ({ ground: x.ground, length: x.length })),
           race: { laps: Cf.laps, targetTime: 60, conditions: [st.cond || "dry"], bonus: Cf.prize[k], prize: Cf.prize[k], xp: 10 },
           unlocks: { parts: [], tracks: [] } }; });
@@ -2778,7 +2813,7 @@ const C = {
   gravel: "#dcb877", kerbR: "#e5486b", kerbW: "#f4f4f4", cone: "#ff8a1f", drum: "#3c6fd8", leaf: "#2f9a48", leaf2: "#48b45a", trunk: "#7a5232",
   stand: "#cdd3dc", roof: "#ff6a2b", glass: "#9ad8ff", pot: "#c4683d", purple: "#9b59b6",
 };
-const GAME_VERSION = "v46"; // shown small in the garage corner. Bump on every build.
+const GAME_VERSION = "v47"; // shown small in the garage corner. Bump on every build.
 const VIEW = {
   buildingIcon: { bay2: "🚗", sim: "🎮", office: "📋", crew: "⏱️", store: "📦", bay3: "🚙", shopw: "🧱" }, // v22. v33: shopw
   groundColor: { tarmac: "#555b68", dirt: "#9c5a3c", cobble: "#8a8f99", ice: "#cfeefc", gravel: "#c49a5c", snow: "#e6edf6", sand: "#ecd59a", mud: "#6f4c2e", water: "#3c8cff" },
@@ -3363,7 +3398,7 @@ function drawTv() {
   if (!away.length) { wallText("y", 2.78, y, 1.98, "geen race", 0.13, "#6c7a92"); return; }
   const car = away[GS.tvIdx % away.length], r = car.race, laps = DATA.tracks[car.trackId].race.laps;
   wallText("y", 2.72, y, 2.13, (state.cars.length > 1 ? "A" + (car.id + 1) + " " : "") + "LIVE · P" + Logic.livePosition(state, car), 0.14, C.gold);
-  wallText("y", 2.72, y, 1.98, DATA.tracks[car.trackId].name + " " + Math.min(laps, r.lapsDone + 1) + "/" + laps, 0.1, C.white);
+  wallText("y", 2.72, y, 1.98, DATA.tracks[car.trackId].name + " " + lapText(car).replace("Ronde ", ""), 0.1, C.white);
   const beat = Logic.beatsRival(state, car.trackId, r.predicted.place, Logic.carGp(state, car));
   wallText("y", 2.72, y, 1.88, beat ? "voor Rook" : "achter Rook", 0.09, beat ? "#5be37f" : "#ff7a8c");
   poly([P(2.72, y, 1.80), P(3.58, y, 1.80), P(3.58, y, 1.83), P(2.72, y, 1.83)], "#2c4f68");
@@ -3475,31 +3510,40 @@ function buildingProp(id, x, y) {
 }
 
 // ---- race track (static part, built once per track) ----
+// v47: "Ronde 2/3" on a loop, "A→B 40%" on a point-to-point route.
+function lapText(car) {
+  const r = car.race, laps = DATA.tracks[car.trackId].race.laps;
+  if (Logic.isOpen(car.trackId)) return "A→B " + Math.round(Math.min(1, r ? r.lapsDone + car.lapProgress : 0) * 100) + "%";
+  return "Ronde " + Math.min(laps, (r ? r.lapsDone : 0) + 1) + "/" + laps;
+}
 const RACE_STATIC = {};
 function raceStatic(tid) {
   if (RACE_STATIC[tid]) return RACE_STATIC[tid];
   const N = 14, flats = [], list = [], tw = 0.75, geo = Logic.geo[tid], pts = geo.pts, n = pts.length, lay = DATA.tracks[tid].layout;
   for (let i = -3; i < N + 3; i++) for (let j = -3; j < N + 3; j++) flats.push({ pts: [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], color: (i * 7 + j * 3) % 5 === 0 ? C.grassB : C.grassA });
-  const nrm = i => { const a = pts[(i - 1 + n) % n], b = pts[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [-dy / l, dx / l]; };
+  const open = !!geo.open, ix = i => open ? Math.max(0, Math.min(n - 1, i)) : (i + n) % n; // v47: an open route does not wrap
+  const nrm = i => { const a = pts[ix(i - 1)], b = pts[ix(i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [-dy / l, dx / l]; };
   const edge = (i, o) => { const m = nrm(i); return [pts[i][0] + m[0] * o, pts[i][1] + m[1] * o]; };
   const idxAt = f => TrackGeo.at(geo, f).i;
   const corners = DATA.tracks[tid].corners;
   corners.forEach(cn => {
     const ci = idxAt(cn.at), a = TrackGeo.at(geo, cn.at - 0.012), b = TrackGeo.at(geo, cn.at + 0.012), turn = Math.sin(b.ang - a.ang) > 0 ? -1 : 1;
-    for (let k = ci - 6; k < ci + 6; k++) { const i = (k + n) % n, i2 = (k + 1 + n) % n; flats.push({ pts: [edge(i, turn * tw), edge(i2, turn * tw), edge(i2, turn * (tw + 0.9)), edge(i, turn * (tw + 0.9))], color: C.gravel }); }
+    for (let k = ci - 6; k < ci + 6; k++) { const i = ix(k), i2 = ix(k + 1); if (i === i2) continue; flats.push({ pts: [edge(i, turn * tw), edge(i2, turn * tw), edge(i2, turn * (tw + 0.9)), edge(i, turn * (tw + 0.9))], color: C.gravel }); }
   });
-  for (let i = 0; i < n; i++) { const i2 = (i + 1) % n; flats.push({ pts: [edge(i, -tw), edge(i2, -tw), edge(i2, tw), edge(i, tw)], color: VIEW.groundColor[Logic.groundAt(tid, geo.cum[i] / geo.len)] }); }
+  for (let i = 0; i < (open ? n - 1 : n); i++) { const i2 = (i + 1) % n; flats.push({ pts: [edge(i, -tw), edge(i2, -tw), edge(i2, tw), edge(i, tw)], color: VIEW.groundColor[Logic.groundAt(tid, geo.cum[i] / geo.len)] }); }
   // mud puddles and gravel specks so the ground reads at a glance
   for (let i = 3; i < n; i += 7) { const g = Logic.groundAt(tid, geo.cum[i] / geo.len); if (g === "tarmac") continue;
     const o = ((i * 37) % 10 / 10 - 0.5) * tw, c = edge(i, o), r = g === "mud" ? 0.22 : 0.08;
     flats.push({ pts: [[c[0] - r, c[1]], [c[0], c[1] - r * 0.7], [c[0] + r, c[1]], [c[0], c[1] + r * 0.7]], color: g === "mud" ? "#4e3420" : "#a98149" }); }
   corners.forEach(cn => {
     const ci = idxAt(cn.at);
-    for (let k = ci - 5; k < ci + 5; k++) { const i = (k + n) % n, i2 = (k + 1 + n) % n, col = (k & 1) ? C.kerbR : C.kerbW;
+    for (let k = ci - 5; k < ci + 5; k++) { const i = ix(k), i2 = ix(k + 1), col = (k & 1) ? C.kerbR : C.kerbW; if (i === i2) continue;
       flats.push({ pts: [edge(i, tw), edge(i2, tw), edge(i2, tw + 0.16), edge(i, tw + 0.16)], color: col });
       flats.push({ pts: [edge(i, -tw - 0.16), edge(i2, -tw - 0.16), edge(i2, -tw), edge(i, -tw)], color: col }); }
   });
-  for (let k = -3; k < 3; k++) { const o0 = k * tw / 3, o1 = (k + 1) * tw / 3; for (let r = 0; r < 2; r++) flats.push({ pts: [edge(r, o0), edge(r + 1, o0), edge(r + 1, o1), edge(r, o1)], color: (k + r) & 1 ? C.white : C.ink }); }
+  const chequer = r0 => { for (let k = -3; k < 3; k++) { const o0 = k * tw / 3, o1 = (k + 1) * tw / 3; for (let r = r0; r < r0 + 2; r++) flats.push({ pts: [edge(r, o0), edge(r + 1, o0), edge(r + 1, o1), edge(r, o1)], color: (k + r) & 1 ? C.white : C.ink }); } };
+  chequer(open ? 2 : 0); if (open) chequer(n - 5); // v47: start line at A, finish line at B
+  if (open) return (RACE_STATIC[tid] = { flats, list: openScenery(tid, pts, tw, edge, n, list), gantry: raceGantry(edge, tw, list) });
   list.push(box(4.0, 0.2, 0, 6.0, 0.9, 1.0, C.stand));
   list.push(box(3.9, 0.1, 1.0, 6.2, 1.1, 0.12, C.roof));
   for (let k = 0; k < 5; k++) list.push(box(4.25 + k * 1.15, 1.1, 0, 0.8, 0.03, 0.7, k === 2 ? C.team : C.door, { noShadow: true }));
@@ -3507,10 +3551,7 @@ function raceStatic(tid) {
   const S = lay.stand;
   for (let s = 0; s < 4; s++) list.push(box(S.x + s * 0.35, S.y, 0, 0.35, 3.4, 0.3 + s * 0.3, s % 2 ? C.stand : shade(C.stand, -0.08), { crowd: s }));
   list.push(box(S.x + 1.4, S.y, 1.2, 0.1, 3.4, 0.9, C.stand)); list.push(box(S.x - 0.1, S.y - 0.1, 2.1, 1.7, 3.6, 0.1, C.roof));
-  const s0 = edge(4, -tw - 0.3), s1 = edge(4, tw + 0.3);
-  const gantry = { x: s0[0], y0: s0[1] - 0.1, y1: s1[1] + 0.02 };
-  list.push(box(s0[0], s0[1] - 0.1, 0, 0.12, 0.12, 1.4, C.metal)); list.push(box(s1[0], s1[1] - 0.1, 0, 0.12, 0.12, 1.4, C.metal));
-  list.push(box(s0[0], s0[1] - 0.1, 1.4, 0.12, s1[1] - s0[1] + 0.12, 0.16, C.ink, { noShadow: true }));
+  const gantry = raceGantry(edge, tw, list);
   // scenery is placed only where it does not touch the track or the grandstand
   const free = (x, y, r) => !(x + r > S.x - 0.3 && x < S.x + 2 && y + r > S.y - 0.3 && y < S.y + 3.7) && pts.every(q => Math.hypot(q[0] - x - r / 2, q[1] - y - r / 2) > tw + 0.7);
   [[12.9, 4.5], [12.9, 5.0], [12.9, 5.5], [12.6, 6.0], [1.0, 6.2], [1.0, 6.7], [1.0, 7.2], [3.0, 12.7], [3.5, 12.7], [4.0, 12.7], [8.0, 12.7], [8.5, 12.7], [9.5, 12.3], [6.0, 6.0], [6.5, 6.4]].forEach(([x, y]) => {
@@ -3523,6 +3564,31 @@ function raceStatic(tid) {
     list.push(box(x, y, 0.45, 0.56, 0.56, 0.45, i % 2 ? C.leaf : C.leaf2)); list.push(box(x + 0.1, y + 0.1, 0.9, 0.36, 0.36, 0.3, i % 2 ? C.leaf2 : C.leaf));
   });
   return (RACE_STATIC[tid] = { flats, list, gantry });
+}
+function raceGantry(edge, tw, list) { // start lights over the road
+  const s0 = edge(4, -tw - 0.3), s1 = edge(4, tw + 0.3);
+  list.push(box(s0[0], s0[1] - 0.1, 0, 0.12, 0.12, 1.4, C.metal)); list.push(box(s1[0], s1[1] - 0.1, 0, 0.12, 0.12, 1.4, C.metal));
+  list.push(box(s0[0], s0[1] - 0.1, 1.4, 0.12, s1[1] - s0[1] + 0.12, 0.16, C.ink, { noShadow: true }));
+  return { x: s0[0], y0: s0[1] - 0.1, y1: s1[1] + 0.02 };
+}
+// v47: an A-to-B route has no grandstand or pit building: a start tent at A, a finish arch at B, flags and rocks along the way.
+function openScenery(tid, pts, tw, edge, n, list) {
+  const free = (x, y, r) => pts.every(q => Math.hypot(q[0] - x - r / 2, q[1] - y - r / 2) > tw + 0.6);
+  const arch = (i, col) => { const a = edge(i, -tw - 0.25), b = edge(i, tw + 0.25), x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]);
+    list.push(box(a[0] - 0.08, a[1] - 0.08, 0, 0.16, 0.16, 1.25, col)); list.push(box(b[0] - 0.08, b[1] - 0.08, 0, 0.16, 0.16, 1.25, col));
+    list.push(box(x0 - 0.08, y0 - 0.08, 1.25, Math.abs(b[0] - a[0]) + 0.16, Math.abs(b[1] - a[1]) + 0.16, 0.22, col, { noShadow: true })); };
+  arch(n - 4, C.kerbR); // finish
+  const A = pts[0], B = pts[n - 1];
+  for (const [p, col] of [[A, C.team], [B, C.gold]]) for (const [dx, dy] of [[1.3, 1.3], [-1.6, 1.3], [1.3, -1.6], [-1.6, -1.6]]) { const x = p[0] + dx, y = p[1] + dy; if (!free(x, y, 0.9)) continue;
+    list.push(box(x, y, 0, 0.9, 0.9, 0.45, C.white)); list.push(box(x - 0.05, y - 0.05, 0.45, 1.0, 1.0, 0.12, col)); break; } // tent
+  for (let i = 12; i < n - 12; i += 22) for (const side of [-1, 1]) { const c = edge(i, side * (tw + 0.45)); if (!free(c[0] - 0.05, c[1] - 0.05, 0.1)) continue;
+    list.push(box(c[0] - 0.03, c[1] - 0.03, 0, 0.06, 0.06, 0.8, C.metal)); list.push(box(c[0], c[1] - 0.03, 0.55, 0.06, 0.3, 0.22, (i / 22) & 1 ? C.kerbR : C.gold, { noShadow: true })); } // route flags
+  [[5.0, 5.0], [6.2, 4.6], [5.3, 8.6], [4.4, 9.4], [13.2, 9.0], [13.4, 1.0], [0.5, 1.0], [0.4, 10.4], [12.2, 12.6], [1.6, 13.2], [10.4, 4.6], [4.2, 6.6], [9.6, 5.4], [3.6, 4.4], [8.2, 9.4], [13.0, 13.0], [0.4, 13.0], [7.0, 0.6], [13.4, 6.6], [0.4, 6.0]].forEach(([x, y], i) => {
+    if (!free(x, y, 0.6)) return;
+    if (i % 3 === 0) { list.push(box(x + 0.2, y + 0.2, 0, 0.2, 0.2, 0.8, C.leaf)); list.push(box(x + 0.4, y + 0.25, 0.3, 0.2, 0.12, 0.12, C.leaf)); list.push(box(x + 0.5, y + 0.25, 0.42, 0.1, 0.12, 0.28, C.leaf)); } // cactus
+    else list.push(box(x, y, 0, 0.5 + (i % 2) * 0.2, 0.45, 0.22 + (i % 2) * 0.12, i % 2 ? "#b08a5a" : "#c9a36b")); // rock
+  });
+  return list;
 }
 
 // ---- race: positions of all cars this frame (distance along the lap, in laps) ----
@@ -4388,7 +4454,7 @@ function renderRaceSheetMain(body, car) {
   }
   if (!home) {
     const r = car.race, laps = t.race.laps;
-    html += `<div class="lock"><div class="grow">${carName(car)} rijdt passief op ${t.name}: ronde ${Math.min(laps, r.lapsDone + 1)}/${laps}, verwacht P${r.predicted.place}, +${fmt(Logic.passivePerMinute(state, car))}/min. ${inGp ? "Hij rijdt de GP-races vanzelf na elkaar." : `Hij herhaalt vanzelf, ook als je weg bent (max ${Logic.offlineMaxHours(state)}u).`}</div></div>
+    html += `<div class="lock"><div class="grow">${carName(car)} rijdt passief op ${t.name}: ${lapText(car).toLowerCase()}, verwacht P${r.predicted.place}, +${fmt(Logic.passivePerMinute(state, car))}/min. ${inGp ? "Hij rijdt de GP-races vanzelf na elkaar." : `Hij herhaalt vanzelf, ook als je weg bent (max ${Logic.offlineMaxHours(state)}u).`}</div></div>
       <button class="act ghost" id="stopP" style="width:100%">${inGp ? "Stop (telt als laatste)" : "Haal terug (deze race telt niet)"}</button>
 `;
     body.innerHTML = html;
@@ -4398,9 +4464,9 @@ function renderRaceSheetMain(body, car) {
     const r = car.race, sim = passiveForecast(car), rew = Logic.raceRewards(state, car.trackId, sim.place, true), first = !state.wonRaces.includes(car.trackId);
     const wxIc = { dry: "☀️", wet: "🌧️", hot: "🔥" }[r.weather ? r.startCondition : r.conditionId] || "⛅";
     html += `<div class="trackbar">${t.segments.map(sg => `<i style="flex:${sg.length};background:${VIEW.groundInk[sg.ground]}"></i>`).join("")}</div>
-      <div class="mstats"><div><b>${t.race.laps}</b><small>rondes</small></div><div><b>${wxIc}</b><small>${condName(r.weather ? r.startCondition : r.conditionId).toLowerCase()}</small></div><div><b>${field[0].time.toFixed(1)}s</b><small>voor P1</small></div>${first ? `<div><b>🎁</b><small>+${fmt(t.race.bonus * Logic.moneyMult(state))}</small></div>` : ""}</div>
+      <div class="mstats"><div><b>${Logic.isOpen(car.trackId) ? "A→B" : t.race.laps}</b><small>${Logic.isOpen(car.trackId) ? "etappe" : "rondes"}</small></div><div><b>${wxIc}</b><small>${condName(r.weather ? r.startCondition : r.conditionId).toLowerCase()}</small></div><div><b>${field[0].time.toFixed(1)}s</b><small>voor P1</small></div>${first ? `<div><b>🎁</b><small>+${fmt(t.race.bonus * Logic.moneyMult(state))}</small></div>` : ""}</div>
       ${r.weather || groundWeatherHint(car.trackId, r.conditionId) ? `<div class="mwx">${weatherLine(r, car.trackId)}</div>` : ""}
-      <p class="sub why">${t.race.laps} rondes tegen ${Logic.fieldSize()} rivalen, onder wie ${DATA.rival.driver}.${first ? " Eerste winst geeft extra geld en nieuwe parts." : ""}</p>
+      <p class="sub why">${Logic.isOpen(car.trackId) ? "Eén rit van start naar finish" : t.race.laps + " rondes"} tegen ${Logic.fieldSize()} rivalen, onder wie ${DATA.rival.driver}.${first ? " Eerste winst geeft extra geld en nieuwe parts." : ""}</p>
       ${trickRow(car) ? `<div class="kv">${trickRow(car)}</div>` : ""}
       ${Logic.msOn(state, "compound") ? `<div class="mrow"><span aria-hidden="true" title="Banden">🍬</span><div class="seg" aria-label="Bandenkeuze">${DATA.compoundOrder.map(id => `<button data-cmp="${id}" aria-pressed="${(car.compound || "med") === id}">${DATA.compounds[id].icon} ${DATA.compounds[id].name}</button>`).join("")}</div></div>` : ""}
       ${Logic.msOn(state, "orders") ? `<div class="mrow"><span aria-hidden="true">📻</span><div class="seg" aria-label="Teamorders passief">${["save", "normal", "push"].map(id => `<button data-ord="${id}" aria-pressed="${(car.orders || "normal") === id}">${DATA.modes[id].name}</button>`).join("")}</div></div>` : ""}
@@ -4771,7 +4837,7 @@ function carStatus(car) {
   if (r && r.passive && r.phase !== "prep" && Logic.inGp(state, car)) { const g = state.gp, n = Logic.trackOrder(state).length;
     return { k: `${gpName()} · race ${g.index + 1}/${n}`, t: `${DATA.tracks[car.trackId].name} · ${g.points.me || 0} punten · P${Logic.livePosition(state, car)} nu`, live: true, prog: Math.min(1, r.elapsed / r.predicted.time) }; }
   if (r && r.passive && r.phase !== "prep") { const laps = DATA.tracks[car.trackId].race.laps;
-    return { k: `Passief · +${fmt(Logic.passivePerMinute(state, car))}/min`, t: `${DATA.tracks[car.trackId].name} · ronde ${Math.min(laps, r.lapsDone + 1)}/${laps} · P${Logic.livePosition(state, car)}`, live: true, prog: Math.min(1, r.elapsed / r.predicted.time) }; }
+    return { k: `Passief · +${fmt(Logic.passivePerMinute(state, car))}/min`, t: `${DATA.tracks[car.trackId].name} · ${lapText(car).toLowerCase()} · P${Logic.livePosition(state, car)}`, live: true, prog: Math.min(1, r.elapsed / r.predicted.time) }; }
   return { k: "Thuis in de garage", t: `${DATA.tracks[car.trackId].name} · klaar om te racen` };
 }
 // v23 (playtest: 160 min on a won track while the next one paid twice as much): offer the next open track
@@ -4907,7 +4973,7 @@ function handleRace(e) {
     } else if (e.band === "early") popCar(fmtD(e.delta), "bad");
     else if (e.band === "good") popCar("goed", "neutral");
   }
-  if (e.type === "lap" && RS.car.race) popCar("Ronde " + (RS.car.race.lapsDone + 1) + " · +" + fmt(e.reward), "coin");
+  if (e.type === "lap" && RS.car.race) popCar((Logic.isOpen(RS.car.trackId) ? "Finish" : "Ronde " + (RS.car.race.lapsDone + 1)) + " · +" + fmt(e.reward), "coin");
   if (e.type === "pit") { banner("Pitstop", ""); syncPit(); }
   if (e.type === "pitDone") { banner("Nieuwe banden!", "good"); syncPit(); }
   if (e.type === "weather") { banner(e.to === "wet" ? "Regen!" : condName(e.to) + "!", ""); FX.flash = 0.2; FX.flashCol = "#cfe3ff"; RS.lastCond = e.to; }
@@ -4976,7 +5042,7 @@ function raceHud(dt) {
   RS.rank = rank;
   $("pos").innerHTML = `P${rank}<small>/${Logic.fieldSize() + 1}</small>`;
   if (!r) return;
-  $("lap").textContent = `Ronde ${Math.min(laps, r.lapsDone + 1)}/${laps}`;
+  $("lap").textContent = lapText(car); // v47
   $("time").textContent = r.elapsed.toFixed(1) + "s";
   $("tyreFill").style.width = r.tireCondition * 100 + "%"; $("tyreFill").style.background = r.tireCondition > 0.5 ? "var(--good)" : r.tireCondition > 0.25 ? "var(--gold)" : "var(--bad)";
   $("tyreTxt").textContent = DATA.parts[car.equipped.tires].name.split(" ")[0] + " " + Math.round(r.tireCondition * 100) + "%" + (r.damage ? ` · 💥 −${Math.round(r.damage * 100)}%` : "");
@@ -5005,7 +5071,8 @@ function raceHud(dt) {
   $("boostLbl").textContent = r.boostTimer > 0 ? `${bn} ${r.boostTimer.toFixed(1)}` : risky ? "TE DICHTBIJ!" : ready ? bn + (sm > 1 && r.slip >= 2 ? " ×2!" : "!") : `${bn} ${Math.round(r.slip * 100 / sm)}%`;
   const geo = Logic.geo[tid], mc = $("mini").getContext("2d"), mp = (x, y) => [48 + (x - y) * 3.4, 2 + (x + y) * 1.75];
   mc.clearRect(0, 0, 96, 70); mc.strokeStyle = C.ink; mc.lineWidth = 3; mc.lineJoin = "round"; mc.beginPath();
-  geo.pts.forEach((q, i) => { const [x, y] = mp(q[0], q[1]); i ? mc.lineTo(x, y) : mc.moveTo(x, y); }); mc.closePath(); mc.stroke();
+  geo.pts.forEach((q, i) => { const [x, y] = mp(q[0], q[1]); i ? mc.lineTo(x, y) : mc.moveTo(x, y); }); if (!geo.open) mc.closePath(); mc.stroke();
+  if (geo.open) { const [fx, fy] = mp(...geo.pts[geo.pts.length - 1]); mc.fillStyle = C.ink; mc.fillRect(fx - 3, fy - 3, 6, 6); mc.fillStyle = C.white; mc.fillRect(fx - 3, fy - 3, 3, 3); mc.fillRect(fx, fy, 3, 3); } // v47: finish flag
   for (const g of pos.ghosts) { if (g.done) continue; const a = TrackGeo.at(geo, g.pos), [x, y] = mp(a.x, a.y); mc.fillStyle = VIEW.rivalColor[g.name]; mc.beginPath(); mc.arc(x, y, 2.6, 0, 7); mc.fill(); }
   { const a = TrackGeo.at(geo, pos.me.pos), [x, y] = mp(a.x, a.y); mc.fillStyle = carColor(car); mc.beginPath(); mc.arc(x, y, 4, 0, 7); mc.fill(); }
 }
