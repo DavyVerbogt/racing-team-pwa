@@ -429,6 +429,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .ss-stats small { color: var(--muted); font-weight: 800; font-size: 12px; }
 .ss-stats i { display: block; height: 6px; border-radius: 3px; background: var(--line); margin-top: 4px; overflow: hidden; }
 .ss-stats em { display: block; height: 100%; background: var(--gold); }
+.repstar { color: #f0a500; font-size: 20px; line-height: 1; flex: none; } #repChip { cursor: pointer; }
+.hstar { background: var(--gold); color: var(--ink); } .hstar .repstar { color: var(--ink); font-size: 16px; }
 .ss-free { font-size: 14px; color: var(--muted); margin-left: 6px; }
 .ss-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
 .ss-tiles button { border-radius: 16px; background: var(--soft); border: 2px solid transparent; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); min-height: 44px; }
@@ -618,7 +620,7 @@ body.incup #nav [data-open="team"] { display: none; }
   <div class="top">
     <div class="chip" id="moneyChip"><span class="coin"></span><div><small>Geld</small><b id="money">0</b></div></div>
     <div class="chip" id="divChip" hidden><div><small id="discName">Off-road</small><b id="divName">Clubklasse</b></div></div>
-    <div class="chip rep" id="repChip" hidden><div><small id="repLbl">Reputatie</small><b id="repVal">★ 0</b></div></div>
+    <div class="chip rep" id="repChip" role="button" tabindex="0" aria-label="Vrije reputatie, open Team-boom" hidden><span class="repstar">★</span><div><small>Vrij</small><b id="repVal">0</b></div></div>
     <div class="chip" id="coinChip" role="button" tabindex="0" aria-label="Winkel" hidden><span class="moer"></span><div><small>Moeren</small><b id="coinVal">0</b></div></div>
   </div>
 
@@ -2834,7 +2836,7 @@ const C = {
   gravel: "#dcb877", kerbR: "#e5486b", kerbW: "#f4f4f4", cone: "#ff8a1f", drum: "#3c6fd8", leaf: "#2f9a48", leaf2: "#48b45a", trunk: "#7a5232",
   stand: "#cdd3dc", roof: "#ff6a2b", glass: "#9ad8ff", pot: "#c4683d", purple: "#9b59b6",
 };
-const GAME_VERSION = "v48"; // shown small in the garage corner. Bump on every build.
+const GAME_VERSION = "v49"; // shown small in the garage corner. Bump on every build.
 const VIEW = {
   buildingIcon: { bay2: "🚗", sim: "🎮", office: "📋", crew: "⏱️", store: "📦", bay3: "🚙", shopw: "🧱" }, // v22. v33: shopw
   groundColor: { tarmac: "#555b68", dirt: "#9c5a3c", cobble: "#8a8f99", ice: "#cfeefc", gravel: "#c49a5c", snow: "#e6edf6", sand: "#ecd59a", mud: "#6f4c2e", water: "#3c8cff" },
@@ -3974,7 +3976,10 @@ function buildSheetHead(kind, body) {
   if (h2) { const hm = h2.querySelector(".hmoney"); if (hm) hm.remove(); head.appendChild(h2); }
   const dots = body.querySelector(".cardots"); if (dots) head.appendChild(dots);
   if (body.querySelector(".why")) head.insertAdjacentHTML("beforeend", `<button class="ibtn" id="infoBtn" aria-label="Uitleg" aria-pressed="${$("sheet").classList.contains("info")}">i</button>`);
-  head.insertAdjacentHTML("beforeend", `<span class="hmoney"><span class="coin"></span>${fmt(state.money)}</span>`);
+  // v49: the purse shows what this menu costs: free ★ in the Seizoen group, money elsewhere
+  const starMenu = SHEET_GROUP[kind] === "season" && state.prestige.reputation > 0;
+  head.insertAdjacentHTML("beforeend", starMenu ? `<span class="hmoney hstar"><span class="repstar">★</span>${fmt(Logic.repFree(state))} vrij</span>`
+    : `<span class="hmoney"><span class="coin"></span>${fmt(state.money)}</span>`);
   body.insertAdjacentHTML("afterbegin", sectionTabs(kind));
   body.insertBefore(head, body.firstChild);
   const ib = $("infoBtn"); if (ib) ib.onclick = () => { const on = $("sheet").classList.toggle("info"); ib.setAttribute("aria-pressed", on); };
@@ -4269,7 +4274,7 @@ function renderLab(body) {
   const st = find(labSel), inf = stopInfo(st), road = Logic.road(st.road), has = Logic.stopOwned(state, st), op = Logic.roadOpen(state, road);
   const why = !op ? `Opent bij ${DATA.disciplines[road.disc].name}.` : !has && !Logic.stopReachable(state, st) ? "Eerst de stops ervoor." : "";
   const total = R.reduce((a, r) => a + r.stops.length, 0), owned = R.reduce((a, r) => a + r.stops.filter(x => Logic.stopOwned(state, x)).length, 0);
-  body.innerHTML = `<h2>Team-boom <span class="ss-free">★ ${fmt(Logic.repFree(state))} vrij · ${owned}/${total}</span></h2>
+  body.innerHTML = `<h2>Team-boom <span class="ss-free">${owned}/${total}</span></h2>
     <div class="tt-map" id="ttMap"><svg class="tt-svg" width="${w}" viewBox="0 0 ${w} ${h}" aria-label="Team-boom">${svg}</svg></div>
     ${labDelta ? `<div class="tt-delta">${labDelta}</div>` : ""}
     <div class="rz-card"><div class="ic">${inf.icon}</div><div class="txt"><b>${inf.name}</b><span>${inf.text}${why ? " · " + why : ""}</span></div>
@@ -4295,7 +4300,7 @@ function renderDrivers(body, car) {
   const card = id => { const d = DATA.drivers[id], have = Logic.hired(state, id), inCar = state.cars.find(c => c.driver === id), here = car.driver === id;
     return `<button class="drv-c ${have ? "have" : ""} ${here ? "here" : ""}" data-drv="${id}" style="--c:${d.color}" ${!have && !Logic.canHire(state, id) ? "disabled" : ""}>${driverFace(id)}<b>${d.name}</b><span>${d.desc}</span>
       <em>${here ? "✓ in deze auto" : have ? (inCar ? carName(inCar) : "zet in auto") : drvArmed === id ? "Zeker? Tik nog eens" : "★ " + d.cost}</em></button>`; };
-  body.innerHTML = `<h2>Coureurs <span class="ss-free">★ ${fmt(Logic.repFree(state))} vrij</span></h2>${carTabs("drivers")}
+  body.innerHTML = `<h2>Coureurs</h2>${carTabs("drivers")}
     <div class="drv-now">${driverFace(car.driver)}<div><b>${car.driver ? DATA.drivers[car.driver].name : "Je eigen coureur"}</b><span>${car.driver ? DATA.drivers[car.driver].desc : "Geen specialiteit"} · lvl ${state.driver.level}</span></div>${car.driver ? `<button class="act ghost" id="drvOut">Eruit</button>` : ""}</div>
     <div class="drv-grid">${DATA.driverOrder.map(card).join("")}</div>
     <p class="note why">Gehuurd = voor altijd. Eén specialist per auto. Wisselen kan als de auto thuis is.</p>`;
@@ -4322,7 +4327,7 @@ function renderWorkshop(body, car) {
     return `<div class="ws-bar"><span>${name}</span><i><u style="width:${Math.min(100, base / max * 100)}%"></u>${Math.abs(diff) > 1e-9 ? `<s class="${better ? "up" : "dn"}" style="left:${Math.min(base, v) / max * 100}%;width:${Math.abs(diff) / max * 100}%"></s>` : ""}</i><b class="${Math.abs(diff) < 1e-9 ? "" : better ? "up" : "dn"}">${Math.abs(diff) < 1e-9 ? "" : (diff > 0 ? "+" : "−") + (base ? Math.round(Math.abs(diff) / base * 100) + "%" : Math.abs(diff).toFixed(2))}</b></div>`; };
   const blocks = Array.from({ length: DATA.workshop.perPart }, (_, i) => { let k = i, r = null; for (const x of rec) { if (k < (t[x.id] || 0)) { r = x; break; } k -= t[x.id] || 0; }
     return r ? `<button class="ws-blk ${r.id}" data-untune="${r.id}" aria-label="Haal ${r.name} weg">${r.icon}</button>` : `<i class="ws-blk off"></i>`; }).join("");
-  body.innerHTML = `<h2>Werkplaats <span class="ss-free">★ ${fmt(Logic.repFree(state))} vrij</span></h2>
+  body.innerHTML = `<h2>Werkplaats</h2>
     <div class="seg ws-slot">${slots.map(sl => `<button data-wsslot="${sl}" aria-pressed="${sl === wsSlot}">${sl === "engine" ? "Motor" : "Banden"}</button>`).join("")}</div>
     <div class="ws-parts">${parts.map(id => `<button data-wspart="${id}" aria-pressed="${id === wsPart}">${partIcon(id)}<b>${shortName(DATA.parts[id].name)}</b>${Logic.tuneCount(state, id) ? `<em>${"■".repeat(Logic.tuneCount(state, id))}</em>` : ""}</button>`).join("")}</div>
     <div class="ws-card"><b class="ws-name">${p.name}${car.equipped[wsSlot] === wsPart ? " · in je auto" : ""}</b>${stats.map(bar).join("")}
@@ -4367,24 +4372,25 @@ function renderSeasonSheet(body) {
   body.innerHTML = `<h2>Seizoen</h2>${discMap()}<div class="ss-path"><span>${DATA.disciplines[state.discipline].name} · ${Logic.divisionName(state)}</span><b>→</b><span>${next}</span></div>
     ${can ? "" : gpBlock()}
     <div class="ss-stats"><div><b>${fmt(state.seasonEarnings)}</b><small>verdiend</small></div><div><b>+${gain} ★</b><small>bij promotie</small><i><em style="width:${repProg * 100}%"></em></i></div><div><b>×${Logic.repMult(state).toFixed(1)}</b><small>geld en XP</small></div></div>
+    ${state.prestige.reputation > 0 ? `<p class="note">Bonus ×${Logic.repMult(state).toFixed(1)} telt alle ★ die je ooit verdiende (${fmt(state.prestige.reputation)}). Uitgeven kost je geen bonus.</p>` : ""}
     ${pick || `<button class="act primary ${armed ? "armed" : ""}" data-to="next" ${can ? "" : "disabled"}>${!can ? `🏁 Win de ${gpName()}` : armed ? "Zeker? Tik nog een keer" : `Promoveer naar ${next} (+${gain} ★)`}</button>`}
     <p class="note">Je houdt: ★ · gebouwen · coureur · lak · trofeeën. Weg: geld (${fmt(state.money)}) · parts · banen.</p>
     ${can ? gpBlock() : ""}
     <h3>Prijzenkast</h3>${prizeCase()}
-    ${state.prestige.reputation > 0 ? `<button class="act gold" data-sec="lab" style="width:100%;margin-top:10px">🌳 Team-boom · ★ ${fmt(Logic.repFree(state))} vrij</button>
+    ${state.prestige.reputation > 0 ? `<button class="act gold" data-sec="lab" style="width:100%;margin-top:10px">🌳 Team-boom</button>
     <div class="btns" style="margin-top:8px"><button class="act ghost" data-sec="drivers">🧑 Coureurs</button>${Logic.workshopOpen(state) ? `<button class="act ghost" data-sec="shopw">🧱 Werkplaats</button>` : ""}</div>` : ""}` + // v33: buildings live in the Team tree
     `<details class="note"><summary>Perks per discipline (gelden overal)</summary>${DATA.disciplineOrder.map(id => { const d = DATA.disciplines[id], k = state.prestige.divisions[id] || 0; return `${d.name}: ${d.perk.desc}${k ? ` (nu ${k}×)` : ""}`; }).join("<br>")}</details>`;
   body.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { // v24: tap twice, on the same choice
     if (!Logic.canPromote(state)) return;
     const to = b.dataset.to;
-    if (promoteArmedTo !== to || Date.now() > promoteArmedUntil) { promoteArmedTo = to; promoteArmedUntil = Date.now() + 3000; renderSeasonSheet(body); setTimeout(() => { if (sheetKind === "season") renderSeasonSheet(body); }, 3100); return; }
+    if (promoteArmedTo !== to || Date.now() > promoteArmedUntil) { promoteArmedTo = to; promoteArmedUntil = Date.now() + 3000; openSheet("season"); setTimeout(() => { if (sheetKind === "season") openSheet("season"); }, 3100); return; }
     promoteArmedUntil = 0; promoteArmedTo = null; doPromote(to === "next" ? undefined : to);
   });
   if ($("gpGo")) $("gpGo").onclick = () => { // v21 QoL: a passive car is called back by itself (playtest: the button looked broken)
     const car = state.cars.find(c => Logic.canStartGp(state, c)) || state.cars.find(c => recallable(c));
     if (car) bringHome(car);
     if (car && Logic.startGp(state, car)) { sel = car.id; banner(gpName() + "!", "good"); openSheet("race"); } };
-  if ($("gpStop")) $("gpStop").onclick = () => { if (Logic.stopGp(state)) renderSeasonSheet(body); };
+  if ($("gpStop")) $("gpStop").onclick = () => { if (Logic.stopGp(state)) openSheet("season"); };
   if ($("gpRace")) $("gpRace").onclick = () => { sel = state.gp.carId; openSheet("race"); };
 }
 
@@ -4892,7 +4898,7 @@ function renderTop(force) {
   $("divChip").hidden = !veteran && !MAIN; $("repChip").hidden = !veteran || !!MAIN; if (MAIN) $("coinChip").hidden = true;
   $("discName").textContent = DATA.disciplines[state.discipline].name;
   $("divName").textContent = MAIN ? `Dag ${Logic.evDay(MAIN.event, evNow())} · P${Logic.evRank(MAIN.event, evNow())}` : Logic.divisionName(state); // v46
-  $("repVal").textContent = "★ " + state.prestige.reputation; $("repLbl").textContent = "Reputatie"; // v21 (playtest: "8 vrij ★13" was unclear). Free stars show in Seizoen.
+  $("repVal").textContent = fmt(Logic.repFree(state)); // v49 (Colt 2026-12-22: unclear how much ★ is free): always what you can spend now. Total earned is only in Seizoen.
 }
 
 // ---- events from cars that race on their own (passive) ----
@@ -5189,6 +5195,8 @@ function frame(ts) {
 { const b = DATA.balance.brakeBands, w = [b.early, b.good - b.early, b.perfect - b.good, 1 - b.perfect]; document.querySelectorAll("#brakebar i").forEach((el, i) => el.style.width = w[i] * 100 + "%"); }
 document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { if (b.getAttribute("aria-pressed") === "true") return closeSheet(); const g = SHEET_GROUP[b.dataset.open], k = Object.keys(todoNow).find(x => SHEET_GROUP[x] === g); openSheet(k || b.dataset.open); }); // v23: open the tab with the dot
 $("coinChip").onclick = () => openSheet("shop");
+$("repChip").onclick = () => { if (SCREEN === "garage") openSheet("lab"); }; // v49: tap your free ★ to spend them
+$("repChip").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("repChip").onclick(); } };
 $("evPill").onclick = () => { evClaim(); openSheet("event"); }; // v30
 $("ysPill").onclick = () => MAIN ? leaveCup() : openSheet("year"); // v32, v46: in the cup it takes you home
 $("setPill").onclick = () => openSheet("settings"); // v36
