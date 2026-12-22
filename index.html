@@ -1,6 +1,6 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Racing Team</title>
-<meta name="claude:search" content="Mobiel racing team-spel in een isometrische garage: auto rijdt rondjes, je koopt parts en upgrades en stemt ze af op ondergronden. Per seizoen win je elke baan en daarna een Grand Prix van drie races met punten; topprijzen per baan vullen een prijzenkast. Met een tweede auto stuur je er één 6 uur op endurance voor moeren, te besteden aan body-modellen, lak en gemak in een winkel. Na kart en off-road kies je een tak: rally (etappes tegen de klok) of touring (duels met schade); de andere tak koop je met reputatie, en F1 met kwalificatie komt na beide. Incremental racing sim met actief en passief racen. Reputatie (★) besteed je in een Team-boom: een wegenkaart met een weg voor garage, motor, banden en team, plus een eigen weg per discipline die opengaat als je daar komt; gouden mijlpalen geven nieuwe dingen om te doen (launch control, bandenkeuze, teamorders, dubbele boost, turbo-ronde) en na elke koop zie je je rondetijd en plek verbeteren. Ook besteed je ★ aan coureurs met een specialiteit. In de Werkplaats stel je parts bij met tuning-blokjes: altijd iets beter en iets slechter. Het weer en de garage volgen het echte jaargetijde (kies noord of zuid), en rond Kerst is er een korte Kerst-cup. Cups (Kerst-cup, Dakar) speel je in een eigen kleine garage met een eigen auto en geld: echte races op het gewone racescherm (Dakar als rit van A naar B, de Kerst-cup in rondjes), elke dag een nieuwe baan en een hoger max-level, en je snelste race per baan telt in een klassement van 100 teams. Met instellingen (geluid, save kopiëren, opnieuw beginnen) en een korte uitleg voor nieuwe spelers.">
+<meta name="claude:search" content="Mobiel racing team-spel in een isometrische garage: auto rijdt rondjes, je koopt parts en upgrades en stemt ze af op ondergronden. Per seizoen win je elke baan en daarna een Grand Prix van drie races met punten; topprijzen per baan vullen een prijzenkast. Met een tweede auto stuur je er één 6 uur op endurance voor moeren, te besteden aan body-modellen, lak en gemak in een winkel. Na kart en off-road kies je een tak: rally (etappes van A naar B tegen de klok) of touring (duels met schade); de andere tak koop je met reputatie, en F1 met kwalificatie komt na beide. Incremental racing sim met actief en passief racen. Reputatie (★) besteed je in een Team-boom: een wegenkaart met een weg voor garage, motor, banden en team, plus een eigen weg per discipline die opengaat als je daar komt; gouden mijlpalen geven nieuwe dingen om te doen (launch control, bandenkeuze, teamorders, dubbele boost, turbo-ronde) en na elke koop zie je je rondetijd en plek verbeteren. Ook besteed je ★ aan coureurs met een specialiteit. In de Werkplaats stel je parts bij met tuning-blokjes: altijd iets beter en iets slechter. Het weer en de garage volgen het echte jaargetijde (kies noord of zuid), en rond Kerst is er een korte Kerst-cup. Cups (Kerst-cup, Dakar) speel je in een eigen kleine garage met een eigen auto en geld: echte races op het gewone racescherm (Dakar als rit van A naar B, de Kerst-cup in rondjes), elke dag een nieuwe baan en een hoger max-level, en je snelste race per baan telt in een klassement van 100 teams. Met instellingen (geluid, save kopiëren, opnieuw beginnen) en een korte uitleg voor nieuwe spelers.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1346,26 +1346,32 @@ const DATA = {
           race: { laps: 10, targetTime: 55, /* v29: 50 -> 55 (river) */ conditions: ["dry", "wet"], bonus: 3000, prize: 4000, xp: 60 },
           unlocks: { parts: ["engine_turbo", "aero_lite"], tracks: [] }, topPrize: "engine_snorkel" },
     // ---------- v24 rally: stages. Few laps, ground changes along the way, no pit. All PLACEHOLDER (grounds: Colt).
-    r1: { name: "Bergetappe", refTime: 16.4, rewardMult: 1,
-          segments: [ { ground: "tarmac", length: 30 }, { ground: "cobble", length: 20 }, { ground: "gravel", length: 100 } ], // v29: cobbled village
-          layout: { points: [[4.0, 2.4], [10.6, 2.2], [12.0, 4.6], [9.4, 6.4], [11.8, 9.4], [9.6, 11.8], [4.8, 11.2], [2.2, 8.6], [3.4, 5.6], [2.2, 3.6]],
+    // v48 (Colt 2026-12-22): rally stages run from A to B, like Dakar. One run (laps 1) worth the laps it replaces (worth 4/4/5):
+    // money, tyre wear, sponsor laps and the turbo scale with worth, each corner weighs 1/worth. The old loop stays as loopLayout
+    // (the Kerst-cup still drives it). The segments repeat worth times, so the ground changes along the route like it did per lap.
+    r1: { name: "Bergetappe", refTime: 16.4, rewardMult: 1, worth: 4,
+          segments: Array(4).fill([ { ground: "tarmac", length: 30 }, { ground: "cobble", length: 20 }, { ground: "gravel", length: 100 } ]).flat(), // v29: cobbled village
+          layout: { open: true, corners: "auto", points: [[2, 12.4], [2.7, 10.2], [2.4, 8], [5.2, 7.6], [5.9, 9.9], [5.6, 12.2], [8.4, 12.4], [9.1, 9.9], [8.8, 7.4], [12, 7.8], [12.2, 4.6], [8.4, 4.2], [7.6, 1.8], [5.2, 2.4], [2.8, 2]] },
+          loopLayout: { points: [[4.0, 2.4], [10.6, 2.2], [12.0, 4.6], [9.4, 6.4], [11.8, 9.4], [9.6, 11.8], [4.8, 11.2], [2.2, 8.6], [3.4, 5.6], [2.2, 3.6]],
                     corners: [{ v: 1, severity: 0.5 }, { v: 3, severity: 0.9 }, { v: 4, severity: 0.7 }, { v: 6, severity: 0.6 }, { v: 8, severity: 0.8 }],
                     stand: { x: 5.2, y: 5.0 } },
-          race: { laps: 4, targetTime: 62, conditions: ["dry", "wet"], bonus: 60, prize: 80, xp: 10 },
+          race: { laps: 1, targetTime: 62, conditions: ["dry", "wet"], bonus: 60, prize: 80, xp: 10 },
           unlocks: { parts: ["rtires_sand", "rengine_light", "aero_skid", "xtires_cobble"], tracks: ["r2"] }, topPrize: "rtires_mix" },
-    r2: { name: "Duinetappe", refTime: 15.7, rewardMult: 3, // v29: was Bosetappe (gravel/snow/gravel). Now every rally stage has its own ground: gravel, sand, snow
-          segments: [ { ground: "dirt", length: 50 }, { ground: "sand", length: 80 }, { ground: "dirt", length: 30 } ],
-          layout: { points: [[4.5, 2.4], [11.6, 2.6], [10.4, 5.6], [12.0, 8.6], [10.8, 11.6], [6.8, 10.2], [3.0, 11.8], [2.0, 7.4], [5.2, 6.0], [2.4, 3.8]],
+    r2: { name: "Duinetappe", refTime: 15.7, rewardMult: 3, worth: 4, // v29: was Bosetappe (gravel/snow/gravel). Now every rally stage has its own ground: gravel, sand, snow
+          segments: Array(4).fill([ { ground: "dirt", length: 50 }, { ground: "sand", length: 80 }, { ground: "dirt", length: 30 } ]).flat(),
+          layout: { open: true, corners: "auto", points: [[1.6, 4], [4.4, 1.8], [8, 3.4], [11.6, 1.8], [12.4, 5.6], [9.2, 7.2], [5.4, 6], [2.2, 8.2], [3.6, 11.8], [5.8, 11.6], [7.6, 10.4], [10.6, 12.4]] },
+          loopLayout: { points: [[4.5, 2.4], [11.6, 2.6], [10.4, 5.6], [12.0, 8.6], [10.8, 11.6], [6.8, 10.2], [3.0, 11.8], [2.0, 7.4], [5.2, 6.0], [2.4, 3.8]],
                     corners: [{ v: 1, severity: 0.5 }, { v: 2, severity: 0.8 }, { v: 3, severity: 0.8 }, { v: 5, severity: 0.7 }, { v: 7, severity: 0.6 }, { v: 8, severity: 0.9 }],
                     stand: { x: 6.6, y: 4.4 } },
-          race: { laps: 4, targetTime: 37, conditions: ["dry", "wet"], bonus: 300, prize: 400, xp: 25 }, // v29: 34 -> 37 (sand stage ~9% slower)
+          race: { laps: 1, targetTime: 37, conditions: ["dry", "wet"], bonus: 300, prize: 400, xp: 25 }, // v29: 34 -> 37 (sand stage ~9% slower)
           unlocks: { parts: ["rtires_snow", "rtires_ice", "rtires_tarmac", "rengine_turbo", "aero_wing"], tracks: ["r3"] }, topPrize: "rengine_anti" },
-    r3: { name: "Sneeuwetappe", refTime: 14.9, rewardMult: 8,
-          segments: [ { ground: "snow", length: 60 }, { ground: "ice", length: 50 }, { ground: "tarmac", length: 40 } ], // v29: frozen lake
-          layout: { points: [[3.6, 2.4], [8.0, 3.4], [11.8, 2.2], [12.0, 7.4], [9.0, 8.4], [11.4, 11.8], [4.4, 11.6], [2.0, 8.0]],
+    r3: { name: "Sneeuwetappe", refTime: 14.9, rewardMult: 8, worth: 5,
+          segments: Array(5).fill([ { ground: "snow", length: 60 }, { ground: "ice", length: 50 }, { ground: "tarmac", length: 40 } ]).flat(), // v29: frozen lake
+          layout: { open: true, corners: "auto", points: [[12.4, 12.2], [9.1, 11.5], [5.8, 12.4], [2.4, 11.6], [2, 7.6], [5.7, 8.5], [9.6, 8.4], [12.2, 6.2], [11.4, 2.4], [9, 2.7], [6.6, 2], [4, 4.6], [1.8, 2.2]] },
+          loopLayout: { points: [[3.6, 2.4], [8.0, 3.4], [11.8, 2.2], [12.0, 7.4], [9.0, 8.4], [11.4, 11.8], [4.4, 11.6], [2.0, 8.0]],
                     corners: [{ v: 1, severity: 0.6 }, { v: 2, severity: 0.7 }, { v: 4, severity: 1.1 }, { v: 5, severity: 0.7 }, { v: 7, severity: 0.8 }],
                     stand: { x: 4.4, y: 5.0 } },
-          race: { laps: 5, targetTime: 28, /* v29: 27 -> 28 (ice) */ conditions: ["dry"], bonus: 3000, prize: 4000, xp: 60 },
+          race: { laps: 1, targetTime: 28, /* v29: 27 -> 28 (ice) */ conditions: ["dry"], bonus: 3000, prize: 4000, xp: 60 },
           unlocks: { parts: [], tracks: [] }, topPrize: "raero_flaps" },
     // ---------- v24 touring: tarmac circuits with long straights, made for slipstream duels.
     c1: { name: "Stadscircuit", refTime: 14.4, rewardMult: 1,
@@ -1735,7 +1741,10 @@ const Logic = {
   },
   // Turbo lap: once per race, one lap faster. Active: a button. Passive: the last lap.
   canTurbo(state, car) { const r = car.race; return Logic.hasMs(state, "turbo") && !!r && r.phase !== "prep" && r.turboLap === undefined; },
-  turbo(state, car) { if (!Logic.canTurbo(state, car)) return false; car.race.turboLap = car.race.lapsDone; return true; },
+  turbo(state, car) { if (!Logic.canTurbo(state, car)) return false; car.race.turboLap = car.race.lapsDone; car.race.turboFrom = car.lapProgress; return true; },
+  // v48: on a loop the turbo lasts one lap; on an A-to-B run it lasts the part of the run that one lap is worth.
+  turboOn(car) { const r = car.race; if (!r || r.turboLap === undefined || r.turboLap !== r.lapsDone) return false;
+    const w = DATA.tracks[car.trackId].worth || 1; return !Logic.isOpen(car.trackId) || car.lapProgress < (r.turboFrom || 0) + 1 / w; },
   stopOwned(state, st) { return Logic.stopLevel(state, st) >= st.lv; },
   roadOpen(state, road) { const d = road.disc; return !d || d === state.discipline || (state.prestige.divisions[d] || 0) > 0; },
   // reachable = road open, every earlier stop owned, and this is the next level of its upgrade
@@ -1995,7 +2004,7 @@ const Logic = {
     const close = Logic.inSlipstream(state, car), boost = Logic.has(state, "boost") && r.boostTimer > 0;
     const dirty = close && !boost && Logic.has(state, "dirtyAir"); // v24 F1: behind a car you lose speed, the boost (DRS) cancels it
     return { conditionId: r.conditionId, tireCondition: r.tireCondition, mode: r.mode, passive: !!r.passive,
-             draft: close && !dirty, boost, dirty, damage: r.damage || 0, turbo: r.turboLap !== undefined && r.turboLap === r.lapsDone };
+             draft: close && !dirty, boost, dirty, damage: r.damage || 0, turbo: Logic.turboOn(car) };
   },
 
   // speed = baseSpeed * (power/weight)^w * (grip / weight^s)^(1-w) * mode * driver * passivePace * draft * boost
@@ -2042,7 +2051,8 @@ const Logic = {
     m *= (1 + Logic.treeBonus(state, "speed")) * (1 + Logic.treeBonus(state, "groundSpeed", groundId)); // v35 discipline roads
     return m;
   },
-  segmentTimes(state, car, trackId, ctx) { return DATA.tracks[trackId].segments.map(s => s.length / Logic.segmentSpeed(state, car, s.ground, ctx, s.pw)); },
+  segmentTimes(state, car, trackId, ctx) { // v48: speed per ground worked out once (an A-to-B run repeats its grounds)
+    const memo = {}; return DATA.tracks[trackId].segments.map(s => { const k = s.ground + "|" + s.pw; if (memo[k] === undefined) memo[k] = Logic.segmentSpeed(state, car, s.ground, ctx, s.pw); return s.length / memo[k]; }); },
   lapTime(state, car, trackId, ctx) { return Logic.segmentTimes(state, car, trackId, ctx || Logic.idleCtx()).reduce((a, b) => a + b, 0); },
   wearPerLap(state, car, trackId, ctx, tireId) {
     if (!Logic.has(state, "wear")) return 0;
@@ -2054,7 +2064,7 @@ const Logic = {
   },
   lapReward(state, trackId, lapSeconds) {
     const t = DATA.tracks[trackId], b = DATA.balance;
-    return b.rewardBase * t.rewardMult * Math.pow((Logic.targetTime(state, trackId) / t.race.laps) / Math.max(b.minLapSeconds, lapSeconds), b.rewardExponent) * Logic.moneyMult(state);
+    return b.rewardBase * t.rewardMult * (t.worth || 1) * Math.pow((Logic.targetTime(state, trackId) / t.race.laps) / Math.max(b.minLapSeconds, lapSeconds), b.rewardExponent) * Logic.moneyMult(state);
   },
   // What a part would do: a copy of the car with that part mounted (for previews, never stored).
   withPart(car, partId) { const c = JSON.parse(JSON.stringify(car)); c.equipped[DATA.parts[partId].slot] = partId; c.race = null; return c; },
@@ -2272,7 +2282,8 @@ const Logic = {
   rollWeather(trackId, conditionId, rng) {
     const w = DATA.weather, race = DATA.tracks[trackId].race;
     if (conditionId !== w.from || !race.conditions.includes(w.to) || rng() >= w.changeChance) return null;
-    const lo = Math.max(1, Math.round(race.laps * w.earliest)), hi = Math.max(lo, Math.round(race.laps * w.latest));
+    const L = race.laps * (DATA.tracks[trackId].worth || 1); // v48: an A-to-B run changes weather part-way (atLap in laps it is worth)
+    const lo = Math.max(1, Math.round(L * w.earliest)), hi = Math.max(lo, Math.round(L * w.latest));
     return { atLap: lo + Math.floor(rng() * (hi - lo + 1)), to: w.to };
   },
   openRace(state, car, rng = Math.random) {
@@ -2282,7 +2293,7 @@ const Logic = {
     const conditionId = held ? held.conditionId : Logic.rollCondition(car.trackId, rng, Logic.yearSeason(state)); // v32
     car.race = { phase: "prep", conditionId, startCondition: conditionId, weather: held ? held.weather : Logic.rollWeather(car.trackId, conditionId, rng),
                  lapsDone: 0, elapsed: 0, lapTimes: [], mode: "normal", tireCondition: 1, pitTire: null, pitTimer: 0, pits: 0,
-                 passive: false, predicted: null, slip: 0, boostTimer: 0, cornersDone: [], damage: 0, contacts: 0, grid: Logic.fieldSize() + 1 };
+                 passive: false, predicted: null, slip: 0, boostTimer: 0, cornersDone: [], damage: 0, contacts: 0, grid: Logic.fieldSize() + 1, open: Logic.isOpen(car.trackId) };
     return true;
   },
   cancelRace(state, car) { if (!car.race || car.race.phase !== "prep") return false;
@@ -2333,6 +2344,9 @@ const Logic = {
       const corner = Logic.nextCorner(state, car);
       if (corner) step = Math.min(step, Math.max(0, corner.timeTo));
       car.lapProgress += step / lapTime; car.lapElapsed += step; remaining -= step;
+      if (Logic.isOpen(car.trackId)) { const w = DATA.tracks[car.trackId].worth || 1; // v48: A-to-B run: turbo and weather by distance
+        if (r.passive && car.lapProgress >= 1 - 1 / w) Logic.turbo(state, car);
+        if (r.weather && !r.weatherDone && car.lapProgress * w >= r.weather.atLap) { r.weatherDone = true; r.conditionId = r.weather.to; events.push({ type: "weather", to: r.conditionId }); } }
       r.elapsed += step;
       r.tireCondition = Math.max(0, r.tireCondition - Logic.wearPerLap(state, car, car.trackId, ctx) * step / lapTime);
       if (ctx.draft || ctx.dirty) r.slip = Math.min(Logic.slipMax(state), r.slip + step / DATA.balance.draftFillSeconds); // v24: in F1 dirty air charges DRS
@@ -2346,8 +2360,9 @@ const Logic = {
   _completeLap(state, car, rng) {
     const events = [], t = car.lapElapsed, reward = Logic.lapReward(state, car.trackId, t);
     Logic.earn(state, reward);
-    car.lastLap = t; state.totalLaps += 1;
-    Logic.sponsorProgress(state, "laps");
+    const worth = DATA.tracks[car.trackId].worth || 1; // v48: an A-to-B run counts as the laps it is worth
+    car.lastLap = t; state.totalLaps += worth;
+    Logic.sponsorProgress(state, "laps", worth);
     const best = state.bestLaps[car.trackId];
     if (best === undefined || t < best) state.bestLaps[car.trackId] = t;
     events.push({ type: "lap", time: t, reward });
@@ -2355,7 +2370,7 @@ const Logic = {
     const r = car.race, laps = DATA.tracks[car.trackId].race.laps;
     r.lapsDone += 1; r.lapTimes.push(t); r.cornersDone = [];
     if (r.passive && r.lapsDone === laps - 1) Logic.turbo(state, car); // v39: passive driver uses the turbo lap last
-    if (r.weather && r.lapsDone === r.weather.atLap) { r.conditionId = r.weather.to; events.push({ type: "weather", to: r.conditionId }); }
+    if (r.weather && !Logic.isOpen(car.trackId) && r.lapsDone === r.weather.atLap) { r.conditionId = r.weather.to; events.push({ type: "weather", to: r.conditionId }); }
     if (r.passive && r.lapsDone < laps) {
       const swap = Logic.passiveTireSwap(state, car, laps - r.lapsDone);
       r.pitTire = swap || (Logic.autoPitWanted(state, car, r.conditionId, r.tireCondition, laps - r.lapsDone) ? car.equipped.tires : null);
@@ -2446,7 +2461,7 @@ const Logic = {
     const gpNow = () => Logic.inGp(state, car) && trackId === Logic.gpTrack(state);
     const add = (place, a) => { sum.races++; sum.xp += a.xp; sum.levels += a.levels; sum.places[place] = (sum.places[place] || 0) + 1; sum.tracks[trackId] = (sum.tracks[trackId] || 0) + 1; if (a.firstWin) sum.firstWins.push(trackId); sum.skins.push(...a.skins);
       const gi = Logic._gpAfterRace(state, car, place); if (gi && gi.end) sum.gp.push(gi); trackId = car.trackId; };
-    const payLaps = lapTimes => { for (const lt of lapTimes) Logic.earn(state, Logic.lapReward(state, trackId, lt)); state.totalLaps += lapTimes.length; Logic.sponsorProgress(state, "laps", lapTimes.length); };
+    const payLaps = lapTimes => { for (const lt of lapTimes) Logic.earn(state, Logic.lapReward(state, trackId, lt)); const n = lapTimes.length * (DATA.tracks[trackId].worth || 1); state.totalLaps += n; Logic.sponsorProgress(state, "laps", n); }; // v48 worth
     let left = seconds;
     const rest = Math.max(0, r.predicted.time - r.elapsed);
     if (left >= rest) { // finish the race that was underway
@@ -2516,8 +2531,8 @@ const Logic = {
         mechanics: { brake: true, draft: true, boost: true, modes: true, wear: true, pit: !Cf.open, weather: false, setup: true }, // v47: no pit stop on a single run
         slots: ["engine", "tires", "aero"], startParts: E.startParts, perk: { stat: "none", perDivision: 0 }, gpName: E.name };
       E.stages.forEach((st, k) => { const base = Cf.open ? DATA.tracks.t1 : DATA.tracks[Cf.layouts[k]];
-        const layout = Cf.open ? { points: Cf.routes[k], corners: "auto", open: true } : base.layout; // v47
-        DATA.tracks[order[k]] = { name: st.name, refTime: base.refTime, rewardMult: (1 + k * 0.25) * (Cf.worth || 1), worth: Cf.worth || 1, cup: id, layout,
+        const layout = Cf.open ? { points: Cf.routes[k], corners: "auto", open: true } : (base.loopLayout || base.layout); // v47, v48 loopLayout
+        DATA.tracks[order[k]] = { name: st.name, refTime: base.refTime, rewardMult: 1 + k * 0.25, worth: Cf.worth || 1, cup: id, layout,
           segments: Logic.evSegments(id, k).map(x => ({ ground: x.ground, length: x.length })),
           race: { laps: Cf.laps, targetTime: 60, conditions: [st.cond || "dry"], bonus: Cf.prize[k], prize: Cf.prize[k], xp: 10 },
           unlocks: { parts: [], tracks: [] } }; });
@@ -2739,6 +2754,12 @@ const Logic = {
       if (pr.buildings.includes("crew")) { pr.buildings = pr.buildings.filter(id => id !== "crew"); pr.rnd = pr.rnd || {}; pr.rnd.pit = Math.max(pr.rnd.pit || 0, 5); }
     }
     if (!pr.treeV) Logic.migrateTreeV39(pr);
+    // v48: rally became A-to-B. A race saved on an old rally loop starts again (a passive one keeps driving), held weather is dropped.
+    for (const c of merged.cars) if (DATA.tracks[c.trackId] && Logic.isOpen(c.trackId)) {
+      if (c.heldCond && c.heldCond.weather && !c.race) c.heldCond = null;
+      if (c.race && !c.race.open && !merged.cup) { const was = c.race.passive && c.race.phase !== "prep"; c.race = null; c.lapProgress = 0; c.lapElapsed = 0;
+        if (was) { Logic.openRace(merged, c); Logic.startRace(merged, c, true); } }
+    }
     return merged;
   },
   // v39: the tree went from 84 small stops to 40 bigger ones with milestones. Old R&D levels scale to the new maximum
@@ -2813,7 +2834,7 @@ const C = {
   gravel: "#dcb877", kerbR: "#e5486b", kerbW: "#f4f4f4", cone: "#ff8a1f", drum: "#3c6fd8", leaf: "#2f9a48", leaf2: "#48b45a", trunk: "#7a5232",
   stand: "#cdd3dc", roof: "#ff6a2b", glass: "#9ad8ff", pot: "#c4683d", purple: "#9b59b6",
 };
-const GAME_VERSION = "v47"; // shown small in the garage corner. Bump on every build.
+const GAME_VERSION = "v48"; // shown small in the garage corner. Bump on every build.
 const VIEW = {
   buildingIcon: { bay2: "🚗", sim: "🎮", office: "📋", crew: "⏱️", store: "📦", bay3: "🚙", shopw: "🧱" }, // v22. v33: shopw
   groundColor: { tarmac: "#555b68", dirt: "#9c5a3c", cobble: "#8a8f99", ice: "#cfeefc", gravel: "#c49a5c", snow: "#e6edf6", sand: "#ecd59a", mud: "#6f4c2e", water: "#3c8cff" },
@@ -3585,7 +3606,9 @@ function openScenery(tid, pts, tw, edge, n, list) {
     list.push(box(c[0] - 0.03, c[1] - 0.03, 0, 0.06, 0.06, 0.8, C.metal)); list.push(box(c[0], c[1] - 0.03, 0.55, 0.06, 0.3, 0.22, (i / 22) & 1 ? C.kerbR : C.gold, { noShadow: true })); } // route flags
   [[5.0, 5.0], [6.2, 4.6], [5.3, 8.6], [4.4, 9.4], [13.2, 9.0], [13.4, 1.0], [0.5, 1.0], [0.4, 10.4], [12.2, 12.6], [1.6, 13.2], [10.4, 4.6], [4.2, 6.6], [9.6, 5.4], [3.6, 4.4], [8.2, 9.4], [13.0, 13.0], [0.4, 13.0], [7.0, 0.6], [13.4, 6.6], [0.4, 6.0]].forEach(([x, y], i) => {
     if (!free(x, y, 0.6)) return;
-    if (i % 3 === 0) { list.push(box(x + 0.2, y + 0.2, 0, 0.2, 0.2, 0.8, C.leaf)); list.push(box(x + 0.4, y + 0.25, 0.3, 0.2, 0.12, 0.12, C.leaf)); list.push(box(x + 0.5, y + 0.25, 0.42, 0.1, 0.12, 0.28, C.leaf)); } // cactus
+    if (i % 3 !== 0 && DATA.tracks[tid].cup !== "dakar") { list.push(box(x + 0.2, y + 0.2, 0, 0.16, 0.16, 0.45, C.trunk)); // v48: trees along a rally stage
+      list.push(box(x, y, 0.45, 0.56, 0.56, 0.45, i % 2 ? C.leaf : C.leaf2)); list.push(box(x + 0.1, y + 0.1, 0.9, 0.36, 0.36, 0.3, i % 2 ? C.leaf2 : C.leaf)); return; }
+    if (i % 3 === 0 && DATA.tracks[tid].cup === "dakar") { list.push(box(x + 0.2, y + 0.2, 0, 0.2, 0.2, 0.8, C.leaf)); list.push(box(x + 0.4, y + 0.25, 0.3, 0.2, 0.12, 0.12, C.leaf)); list.push(box(x + 0.5, y + 0.25, 0.42, 0.1, 0.12, 0.28, C.leaf)); } // cactus
     else list.push(box(x, y, 0, 0.5 + (i % 2) * 0.2, 0.45, 0.22 + (i % 2) * 0.12, i % 2 ? "#b08a5a" : "#c9a36b")); // rock
   });
   return list;
@@ -4430,8 +4453,10 @@ function groundWeatherHint(tid, c) {
   const hits = [...new Set(DATA.tracks[tid].segments.map(s => s.ground))].filter(g => Logic.playGround(g, c) !== g);
   return hits.map(g => ` · ${DATA.grounds[g].short} wordt ${DATA.grounds[Logic.playGround(g, c)].short.toLowerCase()}`).join("");
 }
+// v48: when the weather turns: "na ronde 3" on a loop, "na 60%" on an A-to-B run
+function weatherWhen(r, tid) { return Logic.isOpen(tid) ? `na ${Math.round(r.weather.atLap / (DATA.tracks[tid].worth || 1) * 100)}%` : `na ronde ${r.weather.atLap}`; }
 function weatherLine0(r, tid) {
-  if (r.weather) return `${condName(r.startCondition)}, na ronde ${r.weather.atLap} wordt het ${condName(r.weather.to).toLowerCase()}. Plan je pitstop!`;
+  if (r.weather) return `${condName(r.startCondition)}, ${weatherWhen(r, tid)} wordt het ${condName(r.weather.to).toLowerCase()}.${Logic.has(state, "pit") ? " Plan je pitstop!" : ""}`;
   return condName(r.conditionId) + (r.conditionId === "dry" && DATA.tracks[tid].race.conditions.includes("wet") ? ", blijft droog" : "");
 }
 let lastRaceMode = "active"; // v20 QoL: the race menu remembers your last choice
@@ -5046,7 +5071,7 @@ function raceHud(dt) {
   $("time").textContent = r.elapsed.toFixed(1) + "s";
   $("tyreFill").style.width = r.tireCondition * 100 + "%"; $("tyreFill").style.background = r.tireCondition > 0.5 ? "var(--good)" : r.tireCondition > 0.25 ? "var(--gold)" : "var(--bad)";
   $("tyreTxt").textContent = DATA.parts[car.equipped.tires].name.split(" ")[0] + " " + Math.round(r.tireCondition * 100) + "%" + (r.damage ? ` · 💥 −${Math.round(r.damage * 100)}%` : "");
-  $("wx").textContent = r.conditionId === "wet" ? "🌧 Nat" : r.conditionId === "hot" ? "🔥 Heet" : r.conditionId === "frost" ? "❄ Vorst" : "☀ Droog" + (r.weather && r.lapsDone < r.weather.atLap ? ` · regen na ronde ${r.weather.atLap}` : "");
+  $("wx").textContent = r.conditionId === "wet" ? "🌧 Nat" : r.conditionId === "hot" ? "🔥 Heet" : r.conditionId === "frost" ? "❄ Vorst" : "☀ Droog" + (r.weather && (Logic.isOpen(tid) ? !r.weatherDone : r.lapsDone < r.weather.atLap) ? ` · regen ${weatherWhen(r, tid)}` : ""); // v48
   const order = pos.ghosts.map(g => ({ name: g.name, rival: g.rival, prog: g.prog, color: VIEW.rivalColor[g.name] })).concat([{ name: "Jij", me: true, prog: pos.me.prog, color: carColor(car) }]).sort((a, b) => b.prog - a.prog);
   if (Logic.has(state, "stage")) { // v24 rally: the tower shows the times to beat, with you where the clock puts you
     const f = Logic.field(state, tid, Logic.carGp(state, car)), fc = Logic.raceForecast(state, car);
@@ -5060,7 +5085,7 @@ function raceHud(dt) {
   const nc = Logic.nextCorner(state, car), inZone = nc && nc.p !== null && RS.countdown <= 0;
   $("brakebar").classList.toggle("off", !inZone); $("cursor").style.left = (inZone ? nc.p * 100 : 0) + "%"; $("brake").classList.toggle("zone", !!inZone);
   RS.fbT += dt; if (RS.fbT > 1.4) RS.fb = "";
-  const tb = $("turboBtn"); if (!tb.hidden) { const on = r.turboLap !== undefined && r.turboLap === r.lapsDone; tb.disabled = !Logic.canTurbo(state, car); tb.classList.toggle("on", on); tb.textContent = on ? "🔥 Turbo!" : r.turboLap !== undefined ? "🔥 Gebruikt" : "🔥 Turbo"; } // v39
+  const tb = $("turboBtn"); if (!tb.hidden) { const on = Logic.turboOn(car); tb.disabled = !Logic.canTurbo(state, car); tb.classList.toggle("on", on); tb.textContent = on ? "🔥 Turbo!" : r.turboLap !== undefined ? "🔥 Gebruikt" : "🔥 Turbo"; } // v39
   $("fb").textContent = RS.countdown > 0 ? (Logic.hasMs(state, "launch") ? "Tik REM zodra de lichten uitgaan!" : "Wacht tot de lichten uitgaan...") : Logic.canLaunch(state, car) && (RS.sinceGo || 0) <= DATA.milestones.launch.window ? "TIK REM: START!" : r.phase === "pit" ? "In de pit..." : inZone ? "REM NU! Hoe later, hoe sneller" : RS.fb || (nc ? `Bocht over ${nc.timeTo.toFixed(1)}s` : "");
   const ready = Logic.canBoost(car);
   $("boost").classList.toggle("ready", ready);
