@@ -1,4 +1,4 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html data-pwa-game="v49" lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Racing Team</title>
 <meta name="claude:search" content="Mobiel racing team-spel in een isometrische garage: auto rijdt rondjes, je koopt parts en upgrades en stemt ze af op ondergronden. Per seizoen win je elke baan en daarna een Grand Prix van drie races met punten; topprijzen per baan vullen een prijzenkast. Met een tweede auto stuur je er één 6 uur op endurance voor moeren, te besteden aan body-modellen, lak en gemak in een winkel. Na kart en off-road kies je een tak: rally (etappes van A naar B tegen de klok) of touring (duels met schade); de andere tak koop je met reputatie, en F1 met kwalificatie komt na beide. Incremental racing sim met actief en passief racen. Reputatie (★) besteed je in een Team-boom: een wegenkaart met een weg voor garage, motor, banden en team, plus een eigen weg per discipline die opengaat als je daar komt; gouden mijlpalen geven nieuwe dingen om te doen (launch control, bandenkeuze, teamorders, dubbele boost, turbo-ronde) en na elke koop zie je je rondetijd en plek verbeteren. Ook besteed je ★ aan coureurs met een specialiteit. In de Werkplaats stel je parts bij met tuning-blokjes: altijd iets beter en iets slechter. Het weer en de garage volgen het echte jaargetijde (kies noord of zuid), en rond Kerst is er een korte Kerst-cup. Cups (Kerst-cup, Dakar) speel je in een eigen kleine garage met een eigen auto en geld: echte races op het gewone racescherm (Dakar als rit van A naar B, de Kerst-cup in rondjes), elke dag een nieuwe baan en een hoger max-level, en je snelste race per baan telt in een klassement van 100 teams. Met instellingen (geluid, save kopiëren, opnieuw beginnen) en een korte uitleg voor nieuwe spelers.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -606,6 +606,7 @@ body.incup #nav [data-open="team"] { display: none; }
 .mwx { background: #fff4e6; border-radius: 14px; padding: 8px 10px; font-weight: 800; font-size: 13px; margin-bottom: 8px; }
 .sheet .pick button { background: #fff; }
 </style>
+<script>try { if (!sessionStorage.getItem("pwa_seen") && localStorage.getItem("pwa_game") === "schuur") location.replace("schuur/"); } catch (e) {}</script>
 <!-- PWA: only active when hosted as a site (in the Claude artifact these lines do nothing). -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#26324a">
@@ -613,7 +614,33 @@ body.incup #nav [data-open="team"] { display: none; }
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {}));</script>
+<!-- PWA game switch: one small button at the top centre that jumps between the two games.
+     Each game keeps its own save (different localStorage keys), so switching loses nothing.
+     The last game you played opens again when you start the app. -->
+<style>
+#pwaSwitch { position: fixed; z-index: 90; top: calc(6px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  height: 40px; min-width: 64px; padding: 0 12px; border: 0; border-radius: 20px; display: flex; align-items: center; gap: 4px; justify-content: center;
+  background: rgba(20, 30, 45, .72); color: #fff; font: 700 18px/1 system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
+#pwaSwitch:active { transform: translateX(-50%) scale(.94); }
+/* Van Schuur tot Berg has its money in the middle: sit left of its settings button instead. */
+html[data-pwa-game="schuur"] #pwaSwitch { left: auto; right: calc(64px + env(safe-area-inset-right, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); transform: none; }
+html[data-pwa-game="schuur"] #pwaSwitch:active { transform: scale(.94); }
+</style>
+<script>
+(function () {
+  var here = document.documentElement.dataset.pwaGame;            // "v49" or "schuur"
+  var other = here === "schuur" ? { id: "v49", url: "../", icon: "🏎️" } : { id: "schuur", url: "schuur/", icon: "🏚️" };
+  try { localStorage.setItem("pwa_game", here); sessionStorage.setItem("pwa_seen", "1"); } catch (e) {}
+  addEventListener("DOMContentLoaded", function () {
+    var b = document.createElement("button");
+    b.id = "pwaSwitch"; b.type = "button"; b.setAttribute("aria-label", "Wissel van spel");
+    b.textContent = "⇄ " + other.icon;
+    b.onclick = function () { try { localStorage.setItem("pwa_game", other.id); } catch (e) {} location.href = other.url; };
+    document.body.appendChild(b);
+  });
+})();
+</script>
 </head><body>
 
 <div class="app" id="app">
